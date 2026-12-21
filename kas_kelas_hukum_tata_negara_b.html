@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kas Kelas Hukum Tatanegara (Siyasah) B — UIN Saizu</title>
+    <!-- PWA Meta Tags untuk Android, iPhone (iOS) & Windows -->
+    <meta name="theme-color" content="#09090b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kas HTN B">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2309090b'/%3E%3Ctext x='96' y='125' font-size='90' text-anchor='middle' fill='%23d4af37'%3E%E2%9A%96%3C/text%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'Georgia', 'serif']
+                    },
+                    colors: {
+                        obsidian: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#09090b'
+                        },
+                        gold: {
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#d4af37',
+                            600: '#b45309',
+                            700: '#92400e'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        window.__initCloudSync = async (onRemoteUpdate) => {
+            try {
+                if (typeof __firebase_config === 'undefined') return null;
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const user = auth.currentUser;
+                if (!user) return null;
+
+                const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'kas_htnb_state', 'main');
+                let isSavingLocal = false;
+
+                onSnapshot(stateDocRef, (snap) => {
+                    if (!snap.exists() || isSavingLocal) return;
+                    onRemoteUpdate(snap.data());
+                }, (err) => {
+                    console.warn('Cloud sync listener error:', err);
+                });
+
+                return {
+                    push: async (payload) => {
+                        if (!auth.currentUser) return;
+                        try {
+                            isSavingLocal = true;
+                            await setDoc(stateDocRef, {
+                                ...payload,
+                                updatedAt: Date.now()
+                            });
+                        } catch (err) {
+                            console.warn('Cloud sync push error:', err);
+                        } finally {
+                            setTimeout(() => { isSavingLocal = false; }, 350);
+                        }
+                    }
+                };
+            } catch (err) {
+                console.warn('Cloud init skipped:', err);
+                return null;
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f4f5; color: #111827; }
+        .font-legal { font-family: 'Playfair Display', Georgia, serif; }
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e4e4e7; }
+        ::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b45309; }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+
+    <!-- ======================== TOAST NOTIFICATION ======================== -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[1000] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+    <!-- ======================== LOGIN SCREEN ======================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-obsidian-950 via-zinc-900 to-neutral-950 relative overflow-hidden">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 right-1/4 w-80 h-80 bg-gold-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-gold-500/30 overflow-hidden fade-in relative z-10">
+            <div class="bg-gradient-to-br from-obsidian-950 via-zinc-900 to-neutral-900 px-6 py-8 text-center text-white border-b-2 border-gold-500">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gold-500/15 border border-gold-500/50 flex items-center justify-center text-3xl text-gold-400 shadow-lg mb-3">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+                <h1 class="font-legal text-2xl font-bold tracking-wide text-gold-300">Kas Kelas HTN B</h1>
+                <p class="text-zinc-300 text-xs mt-1 font-medium">Hukum Tatanegara (Siyasah) S1 — Kelas B</p>
+                <p class="text-zinc-400 text-[11px] mt-0.5">UIN Prof. K.H. Saifuddin Zuhri Purwokerto</p>
+                <div class="mt-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/40 text-[10px] font-bold text-gold-300 tracking-wide uppercase">
+                    <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span>
+                    36 Mahasiswa Aktif • Transparan & Terverifikasi
+                </div>
+            </div>
+
+            <div class="p-6">
+                <div class="grid grid-cols-2 gap-1 p-1 bg-zinc-100 rounded-xl mb-5 border border-zinc-200">
+                    <button id="tab-login-mhs" onclick="switchLoginRole('mahasiswa')" class="py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-obsidian-950 text-gold-400 shadow-sm transition">
+                        <i class="fa-solid fa-user-graduate mr-1.5"></i> Mahasiswa
+                    </button>
+                    <button id="tab-login-bendahara" onclick="switchLoginRole('bendahara')" class="py-2.5 text-xs sm:text-sm font-bold rounded-lg text-zinc-500 hover:text-obsidian-950 transition">
+                        <i class="fa-solid fa-gavel mr-1.5"></i> Bendahara
+                    </button>
+                </div>
+
+                <!-- Form Login Mahasiswa -->
+                <form id="form-login-mhs" onsubmit="handleLoginMahasiswa(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">Nama Lengkap Mahasiswa</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-400 pointer-events-none"><i class="fa-solid fa-user"></i></span>
+                            <select id="input-nama" required
+                                class="w-full pl-10 pr-8 py-3 rounded-xl border border-zinc-300 bg-white focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm font-medium transition appearance-none cursor-pointer">
+                                <option value="">-- Pilih Nama Anda --</option>
+                            </select>
+                            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-400 pointer-events-none"><i class="fa-solid fa-chevron-down text-xs"></i></span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">Kata Sandi (NIM)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-400"><i class="fa-solid fa-id-card"></i></span>
+                            <input type="password" id="input-nim" placeholder="Masukkan NIM Anda..." required
+                                class="w-full pl-10 pr-10 py-3 rounded-xl border border-zinc-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm font-medium transition">
+                            <button type="button" onclick="togglePassword('input-nim', 'eye-mhs')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-400 hover:text-obsidian-950">
+                                <i id="eye-mhs" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 px-4 bg-obsidian-950 hover:bg-zinc-800 text-gold-400 font-bold rounded-xl shadow-lg border border-gold-500/30 transition flex items-center justify-center gap-2 text-sm">
+                        <span>Masuk sebagai Mahasiswa</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- Form Login Bendahara -->
+                <form id="form-login-bendahara" onsubmit="handleLoginBendahara(event)" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-600 mb-1.5">Kata Sandi Bendahara</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-400"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" id="input-pass-bendahara" placeholder="Masukkan kata sandi..." required
+                                class="w-full pl-10 pr-10 py-3 rounded-xl border border-zinc-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-sm font-medium transition">
+                            <button type="button" onclick="togglePassword('input-pass-bendahara', 'eye-ben')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-400 hover:text-obsidian-950">
+                                <i id="eye-ben" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 px-4 bg-gradient-to-r from-gold-500 via-gold-400 to-amber-500 hover:from-gold-600 hover:to-amber-600 text-obsidian-950 font-extrabold rounded-xl shadow-lg shadow-gold-500/20 transition flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Masuk Panel Bendahara</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MAIN APP SHELL ======================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+        <!-- DESKTOP SIDEBAR -->
+        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-obsidian-950 text-white z-40 shadow-2xl border-r border-gold-500/20">
+            <div class="p-5 flex items-center gap-3 border-b border-zinc-800">
+                <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-400 text-lg shrink-0">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2 class="font-legal font-bold text-base text-gold-300 truncate">Kas HTN B</h2>
+                    <p class="text-[10px] text-zinc-400 truncate uppercase tracking-wider">UIN Saizu Purwokerto</p>
+                </div>
+            </div>
+
+            <div class="p-4 border-b border-zinc-800">
+                <div class="flex items-center gap-3 bg-zinc-900/90 p-3 rounded-2xl border border-gold-500/20">
+                    <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-gold-500 text-obsidian-950 font-extrabold text-xs flex items-center justify-center shrink-0 overflow-hidden border border-gold-300"></div>
+                    <div class="min-w-0">
+                        <p id="sidebar-user-name" class="text-xs font-bold text-zinc-100 truncate">-</p>
+                        <p id="sidebar-user-role" class="text-[10px] text-gold-400 font-semibold uppercase tracking-wider truncate">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav id="desktop-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+
+            <div class="p-3 border-t border-zinc-800 space-y-1.5">
+                <button onclick="openInstallGuide()" class="w-full py-2.5 px-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-gold-300 text-xs font-bold flex items-center gap-2.5 transition">
+                    <i class="fa-solid fa-download text-gold-400"></i> Pasang Aplikasi (HP/PC)
+                </button>
+                <button onclick="exportToExcel()" class="w-full py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-gold-500/30 text-gold-300 text-xs font-bold flex items-center gap-2.5 transition">
+                    <i class="fa-solid fa-file-excel text-gold-400"></i> Ekspor Laporan Excel
+                </button>
+                <button onclick="handleLogout()" class="w-full py-2.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-300 text-xs font-bold flex items-center gap-2.5 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
+                </button>
+            </div>
+        </aside>
+
+        <!-- MOBILE TOP HEADER -->
+        <header class="lg:hidden sticky top-0 z-30 bg-obsidian-950 text-white px-4 py-3 flex items-center justify-between shadow-lg border-b border-gold-500/30">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-gold-500/40 flex items-center justify-center text-gold-400 shrink-0">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="mobile-header-title" class="font-legal text-sm font-bold text-gold-300 truncate">Kas HTN B</h1>
+                    <p class="text-[10px] text-zinc-400 truncate">Hukum Tatanegara (Siyasah) S1</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openNotifModal()" class="relative p-2 rounded-xl bg-zinc-900 border border-gold-500/30 text-gold-300 text-xs font-bold" title="Notifikasi">
+                    <i class="fa-solid fa-bell"></i>
+                    <span id="mobile-notif-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+                </button>
+                <button onclick="openInstallGuide()" class="p-2 rounded-xl bg-zinc-900 border border-gold-500/30 text-gold-300 text-xs font-bold" title="Pasang Aplikasi">
+                    <i class="fa-solid fa-download"></i>
+                </button>
+                <button onclick="handleLogout()" class="p-2 rounded-xl bg-zinc-900 border border-zinc-700 hover:border-rose-400 text-rose-300 text-xs font-bold" title="Keluar">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENT AREA -->
+        <main class="flex-1 lg:pl-64 pb-24 lg:pb-8">
+            <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
+                <div class="hidden lg:flex items-center justify-between pb-2 border-b border-zinc-200">
+                    <div>
+                        <h1 id="page-title" class="font-legal text-2xl font-bold text-obsidian-950">Dashboard</h1>
+                        <p id="page-subtitle" class="text-xs text-zinc-500 mt-0.5">Transparansi keuangan kelas Hukum Tatanegara (Siyasah) B</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openNotifModal()" class="relative px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-obsidian-950 text-xs font-bold shadow-sm transition flex items-center gap-1.5" title="Pusat Notifikasi">
+                            <i class="fa-solid fa-bell text-gold-600"></i> Notifikasi
+                            <span id="desktop-notif-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
+                        </button>
+                        <div id="header-actions" class="flex items-center gap-2"></div>
+                    </div>
+                </div>
+                <div id="main-content" class="space-y-5 fade-in"></div>
+            </div>
+        </main>
+
+        <!-- MOBILE BOTTOM NAV -->
+        <nav id="mobile-nav" class="lg:hidden fixed bottom-0 inset-x-0 bg-obsidian-950 border-t border-gold-500/30 z-40 px-1 py-2 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.25)] overflow-x-auto"></nav>
+    </div>
+
+    <!-- ======================== MODAL: TRANSAKSI ======================== -->
+    <div id="tx-modal" class="fixed inset-0 z-[999] hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gold-500/30 fade-in max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-zinc-100">
+                <h3 id="tx-modal-title" class="font-legal font-bold text-obsidian-950 text-lg">Catat Transaksi Baru</h3>
+                <button onclick="closeTxModal()" class="text-zinc-400 hover:text-obsidian-950"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleSaveTx(event)" class="space-y-3.5">
+                <input type="hidden" id="tx-id">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-600 mb-1">Tanggal</label>
+                        <input type="date" id="tx-date" required class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm outline-none focus:border-gold-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-600 mb-1">Tipe</label>
+                        <select id="tx-type" onchange="handleTxTypeChange()" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm font-semibold outline-none focus:border-gold-500">
+                            <option value="pemasukan">Pemasukan</option>
+                            <option value="pengeluaran">Pengeluaran</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-600 mb-1">Kategori</label>
+                    <select id="tx-category" required class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm font-medium outline-none focus:border-gold-500"></select>
+                </div>
+                <div id="tx-income-extra" class="p-3 rounded-xl bg-gold-100/40 border border-gold-400/40 space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-obsidian-950 mb-1">Atas Nama Mahasiswa (Opsional — untuk bayar kas)</label>
+                        <select id="tx-student-nim" class="w-full p-2 rounded-lg border border-zinc-300 bg-white text-xs font-medium outline-none focus:border-gold-500">
+                            <option value="">-- Pemasukan Umum Kelas --</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-obsidian-950 mb-1">Metode Bayar</label>
+                            <select id="tx-method" class="w-full p-2 rounded-lg border border-zinc-300 bg-white text-xs font-semibold outline-none focus:border-gold-500">
+                                <option value="Cash (Tunai)">Cash (Tunai)</option>
+                                <option value="QRIS">QRIS</option>
+                                <option value="Transfer">Transfer</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-obsidian-950 mb-1">Minggu Ke-</label>
+                            <select id="tx-week" class="w-full p-2 rounded-lg border border-zinc-300 bg-white text-xs font-semibold outline-none focus:border-gold-500"></select>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-zinc-600"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i> Memilih mahasiswa otomatis menandai status minggu tersebut <strong>Lunas</strong>.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-600 mb-1">Nominal (Rp)</label>
+                    <input type="number" id="tx-amount" min="100" step="100" required placeholder="Contoh: 5000" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm font-bold outline-none focus:border-gold-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-600 mb-1">Catatan / Keterangan</label>
+                    <textarea id="tx-desc" rows="2" required placeholder="Contoh: Bayar kas tunai / Konsumsi rapat" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm outline-none focus:border-gold-500"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeTxModal()" class="flex-1 py-2.5 rounded-xl border border-zinc-300 text-zinc-600 font-bold text-sm">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 font-bold text-sm shadow">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL: TAMBAH/EDIT MAHASISWA ======================== -->
+    <div id="student-modal" class="fixed inset-0 z-[999] hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gold-500/30 fade-in">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-zinc-100">
+                <h3 id="student-modal-title" class="font-legal font-bold text-obsidian-950 text-lg">Tambah Mahasiswa</h3>
+                <button onclick="closeStudentModal()" class="text-zinc-400 hover:text-obsidian-950"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleSaveStudent(event)" class="space-y-3.5">
+                <input type="hidden" id="edit-student-old-nim">
+                <div>
+                    <label class="block text-xs font-bold text-zinc-600 mb-1">Nama Lengkap</label>
+                    <input type="text" id="edit-student-nama" required placeholder="CONTOH: AHMAD ZAKI" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm uppercase outline-none focus:border-gold-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-600 mb-1">NIM</label>
+                    <input type="text" id="edit-student-nim" required placeholder="2641103030xx" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm font-mono outline-none focus:border-gold-500">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeStudentModal()" class="flex-1 py-2.5 rounded-xl border border-zinc-300 text-zinc-600 font-bold text-sm">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 font-bold text-sm shadow">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL: FOTO PROFIL ======================== -->
+    <div id="photo-modal" class="fixed inset-0 z-[999] hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-6 shadow-2xl border border-gold-500/30 fade-in text-center space-y-4">
+            <div class="flex justify-between items-center pb-2 border-b border-zinc-100">
+                <h3 class="font-legal font-bold text-obsidian-950 text-base">Foto Profil</h3>
+                <button onclick="closePhotoModal()" class="text-zinc-400 hover:text-obsidian-950"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="photo-modal-name" class="text-xs font-bold text-zinc-600 truncate"></p>
+            <div class="flex justify-center">
+                <img id="photo-preview-img" class="hidden w-24 h-24 rounded-full object-cover border-2 border-gold-500 shadow">
+                <div id="photo-preview-initials" class="w-24 h-24 rounded-full bg-obsidian-950 text-gold-400 font-extrabold text-2xl flex items-center justify-center border-2 border-gold-500/50 shadow"></div>
+            </div>
+            <label class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-obsidian-950 font-bold text-xs cursor-pointer transition">
+                <i class="fa-solid fa-camera"></i> Pilih Foto dari Perangkat
+                <input type="file" id="photo-file-input" accept="image/*" class="hidden" onchange="previewStudentPhoto(event)">
+            </label>
+            <div class="flex gap-2">
+                <button type="button" onclick="removeStudentPhoto()" class="flex-1 py-2.5 rounded-xl border border-rose-200 text-rose-600 font-bold text-xs hover:bg-rose-50">Hapus</button>
+                <button type="button" onclick="saveStudentPhoto()" class="flex-1 py-2.5 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 font-bold text-xs shadow">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL: TOLAK PEMBAYARAN ======================== -->
+    <div id="reject-modal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-rose-200 fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-circle-xmark"></i></div>
+            <h3 class="font-legal font-bold text-obsidian-950 text-lg">Tolak Pengajuan Pembayaran</h3>
+            <p id="reject-modal-info" class="text-xs text-zinc-500 mt-1 mb-3"></p>
+            <input type="hidden" id="reject-proof-id">
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Alasan Penolakan (Opsional)</label>
+            <textarea id="reject-reason-input" rows="3" placeholder="Contoh: Bukti kurang jelas / Uang cash belum diterima" class="w-full p-2.5 rounded-xl border border-zinc-300 text-xs outline-none focus:border-rose-500"></textarea>
+            <div class="flex gap-2 mt-4">
+                <button type="button" onclick="closeRejectModal()" class="flex-1 py-2.5 rounded-xl border border-zinc-300 text-zinc-600 font-bold text-xs">Batal</button>
+                <button type="button" onclick="confirmRejectProof()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow">Tolak</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL: TOLAK PENGAJUAN DANA ======================== -->
+    <div id="reject-fund-modal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-rose-200 fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+            <h3 class="font-legal font-bold text-obsidian-950 text-lg">Tolak Pengajuan Dana</h3>
+            <p id="reject-fund-modal-info" class="text-xs text-zinc-500 mt-1 mb-3"></p>
+            <input type="hidden" id="reject-fund-id">
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Alasan Penolakan (Opsional)</label>
+            <textarea id="reject-fund-reason-input" rows="3" placeholder="Contoh: Saldo kas belum mencukupi" class="w-full p-2.5 rounded-xl border border-zinc-300 text-xs outline-none focus:border-rose-500"></textarea>
+            <div class="flex gap-2 mt-4">
+                <button type="button" onclick="closeRejectFundModal()" class="flex-1 py-2.5 rounded-xl border border-zinc-300 text-zinc-600 font-bold text-xs">Batal</button>
+                <button type="button" onclick="confirmRejectFund()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow">Tolak</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL: BALAS KRITIK & SARAN ======================== -->
+    <div id="reply-complaint-modal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gold-500/30 fade-in">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b border-zinc-100">
+                <h3 class="font-legal font-bold text-obsidian-950 text-lg">Balas Kritik / Komplain</h3>
+                <button onclick="closeReplyComplaintModal()" class="text-zinc-400 hover:text-obsidian-950"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <input type="hidden" id="reply-complaint-id">
+            <div id="reply-complaint-meta" class="text-[11px] font-semibold text-zinc-500 mb-2"></div>
+            <div id="reply-complaint-message" class="text-xs text-obsidian-950 bg-zinc-50 border border-zinc-200 rounded-xl p-3 mb-3 leading-relaxed"></div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Balasan Bendahara <span class="text-rose-600">*</span></label>
+            <textarea id="reply-complaint-input" rows="4" placeholder="Tulis tanggapan resmi dari bendahara..." class="w-full p-2.5 rounded-xl border border-zinc-300 text-xs outline-none focus:border-gold-500"></textarea>
+            <div class="flex gap-2 mt-4">
+                <button type="button" onclick="closeReplyComplaintModal()" class="flex-1 py-2.5 rounded-xl border border-zinc-300 text-zinc-600 font-bold text-xs">Batal</button>
+                <button type="button" onclick="submitComplaintReply()" class="flex-1 py-2.5 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 font-bold text-xs shadow">Kirim Balasan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL: KONFIRMASI CUSTOM ======================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-[1001] hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gold-500/30 fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h3 id="confirm-title" class="font-legal font-bold text-obsidian-950 text-lg">Konfirmasi</h3>
+            <p id="confirm-message" class="text-xs text-zinc-600 mt-1.5 leading-relaxed"></p>
+            <div class="flex gap-2 mt-5">
+                <button id="confirm-cancel-btn" class="flex-1 py-2.5 rounded-xl border border-zinc-300 text-zinc-600 font-bold text-xs">Batal</button>
+                <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL: PREVIEW GAMBAR ======================== -->
+    <div id="image-modal" class="fixed inset-0 z-[1001] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4" onclick="closeImageModal()">
+        <div class="max-w-lg w-full bg-obsidian-950 border border-gold-500/40 rounded-2xl overflow-hidden shadow-2xl fade-in" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center px-4 py-3 border-b border-zinc-800">
+                <span id="image-modal-title" class="text-sm font-bold text-gold-300">Pratinjau Gambar</span>
+                <button onclick="closeImageModal()" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-3 bg-zinc-900 flex justify-center">
+                <img id="image-modal-src" class="max-h-[72vh] rounded-xl object-contain">
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL: PUSAT NOTIFIKASI ======================== -->
+    <div id="notif-modal" class="fixed inset-0 z-[1001] hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-sm p-4" onclick="closeNotifModal()">
+        <div class="max-w-md w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-gold-500/40 fade-in max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center px-5 py-3.5 bg-obsidian-950 text-white border-b border-gold-500/30">
+                <span class="font-legal text-base font-bold text-gold-300 flex items-center gap-2"><i class="fa-solid fa-bell text-gold-400"></i> Pusat Notifikasi</span>
+                <button onclick="closeNotifModal()" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="notif-list" class="p-4 space-y-2.5 overflow-y-auto flex-1 bg-zinc-50"></div>
+            <div class="p-3 bg-white border-t border-zinc-200 flex justify-between items-center gap-2">
+                <button onclick="requestBrowserNotifPermission()" class="text-[11px] font-bold text-gold-700 hover:underline"><i class="fa-solid fa-mobile-screen-button mr-1"></i> Aktifkan Notifikasi HP/PC</button>
+                <button onclick="closeNotifModal()" class="px-4 py-1.5 rounded-lg bg-obsidian-950 text-gold-400 text-xs font-bold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL: PANDUAN PASANG APLIKASI (PWA) ======================== -->
+    <div id="install-modal" class="fixed inset-0 z-[1001] hidden items-center justify-center bg-obsidian-950/75 backdrop-blur-sm p-4" onclick="closeInstallGuide()">
+        <div class="max-w-md w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-gold-500/40 fade-in" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center px-5 py-3.5 bg-obsidian-950 text-white border-b border-gold-500/30">
+                <span class="font-legal text-base font-bold text-gold-300"><i class="fa-solid fa-download mr-1.5 text-gold-400"></i> Pasang Aplikasi Kas HTN B</span>
+                <button onclick="closeInstallGuide()" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4 text-xs text-zinc-700 leading-relaxed">
+                <p>Aplikasi ini bisa dipasang langsung di <strong>Android, iPhone (iOS), dan Windows</strong> seperti aplikasi biasa tanpa melalui Play Store / App Store:</p>
+                <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1">
+                    <p class="font-bold text-obsidian-950"><i class="fa-brands fa-android text-emerald-600 mr-1"></i> Android (Chrome) / Windows (Chrome/Edge)</p>
+                    <p>Klik tombol <strong>Pasang Sekarang</strong> di bawah, atau buka menu titik tiga (<i class="fa-solid fa-ellipsis-vertical"></i>) → <strong>Pasang Aplikasi / Tambahkan ke Layar Utama</strong>.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1">
+                    <p class="font-bold text-obsidian-950"><i class="fa-brands fa-apple text-obsidian-950 mr-1"></i> iPhone / iPad (Safari)</p>
+                    <p>Tekan ikon <strong>Bagikan (Share)</strong> di bagian bawah Safari → pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong> → tekan <strong>Tambah</strong>.</p>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button id="btn-pwa-install-action" onclick="triggerPWAInstall()" class="hidden flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-obsidian-950 font-extrabold text-xs shadow">Pasang Sekarang</button>
+                    <button onclick="closeInstallGuide()" class="flex-1 py-2.5 rounded-xl bg-obsidian-950 text-gold-400 font-bold text-xs">Mengerti</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== APPLICATION LOGIC ======================== -->
+    <script>
+        const CATEGORIES = {
+            pemasukan: [
+                "Pembayaran Kas",
+                "Donasi",
+                "Sumbangan Acara",
+                "Dana Usaha/Kewirausahaan",
+                "Lain-lain"
+            ],
+            pengeluaran: [
+                "Konsumsi",
+                "Donasi",
+                "Operasional Acara",
+                "Perlengkapan Kelas",
+                "Fotokopi & Modul",
+                "Transportasi/Akomodasi",
+                "Kesehatan/Jenguk Sakit",
+                "Sosial/Duka",
+                "Hadiah/Apresiasi",
+                "Kebersihan/Perawatan",
+                "Administrasi & Cetak",
+                "Lain-lain"
+            ]
+        };
+
+        const FUND_CATEGORIES = [
+            "Sekretaris",
+            "Bendahara",
+            "PDD",
+            "Co. PJ",
+            "Donasi",
+            "Jenguk Sakit",
+            "Konsumsi",
+            "Apresiasi"
+        ];
+
+        const TOTAL_WEEKS = 16;
+        const WEEKS_LIST = Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1);
+        const STORAGE_KEY = 'kas_htnb_fresh_v1';
+        const TREASURER_PASS = 'Bendahara2027';
+
+        // 36 Mahasiswa Aktif HTN B (No. 11, 26, 28, dan 39 tidak dimasukkan)
+        const DEFAULT_STUDENTS = [
+            { nim: "264110303041", nama: "ADAM ALUNG SALSABIL", photo: "" },
+            { nim: "264110303042", nama: "AHMAD ZAKI", photo: "" },
+            { nim: "264110303043", nama: "AKHMAD DIKY YANUAR", photo: "" },
+            { nim: "264110303044", nama: "ALFATIHAH MUTIARA ZILFA", photo: "" },
+            { nim: "264110303045", nama: "AMELIA RAHMA SAFITRI", photo: "" },
+            { nim: "264110303046", nama: "AUFA KHITAMI ZAHIRA FAHIMA", photo: "" },
+            { nim: "264110303047", nama: "AZKA RAYYAN AULI", photo: "" },
+            { nim: "264110303048", nama: "BASITUL KHOIRUL SA'BANI", photo: "" },
+            { nim: "264110303049", nama: "BAYU ANANDA PUTRA", photo: "" },
+            { nim: "264110303050", nama: "DAFIQ MUHAFFAF SHOFATILLAH", photo: "" },
+            { nim: "264110303052", nama: "DITHA NUR HABIBAH", photo: "" },
+            { nim: "264110303053", nama: "DWINA SOLIHATUN NISA", photo: "" },
+            { nim: "264110303054", nama: "FAHMI GALANG NURROHMAN", photo: "" },
+            { nim: "264110303055", nama: "FATTURROHMAN", photo: "" },
+            { nim: "264110303056", nama: "FAUZAN ANUGRAH", photo: "" },
+            { nim: "264110303057", nama: "GALUH DWI KUMALA", photo: "" },
+            { nim: "264110303058", nama: "HASNA HURUYATUL J. AL M", photo: "" },
+            { nim: "264110303059", nama: "HILMA FAILASUFA 'ATKIA", photo: "" },
+            { nim: "264110303060", nama: "KHAIRUL FUADI", photo: "" },
+            { nim: "264110303061", nama: "KINANTIKA NURFADILLAH", photo: "" },
+            { nim: "264110303062", nama: "LEYZA PUTRI FABILLA", photo: "" },
+            { nim: "264110303063", nama: "M. FATHAN DHIYA AL KALBI", photo: "" },
+            { nim: "264110303064", nama: "MARFIEN RIVALDO NURFAJRY", photo: "" },
+            { nim: "264110303065", nama: "MUHAMAD MUKHSIN", photo: "" },
+            { nim: "264110303067", nama: "MUHAMMAD SAFIK MAULANA", photo: "" },
+            { nim: "264110303069", nama: "NABILA FARENA NURAZIZAH", photo: "" },
+            { nim: "264110303070", nama: "NADIYA DWI SALSABILA", photo: "" },
+            { nim: "264110303071", nama: "NAJMUDIN NADIF ALFATAH", photo: "" },
+            { nim: "264110303072", nama: "NUR VITA USWATUN KHASANAH", photo: "" },
+            { nim: "264110303073", nama: "ROSIYANA SARI", photo: "" },
+            { nim: "264110303074", nama: "SAFIRA INTAN AULIA", photo: "" },
+            { nim: "264110303075", nama: "SIFA NURUL AZIZAH", photo: "" },
+            { nim: "264110303076", nama: "SYAFIQ KAMALUDIN", photo: "" },
+            { nim: "264110303077", nama: "YUANZ CHELSEA ARSHAVINA", photo: "" },
+            { nim: "264110303078", nama: "ZAHWA HARUM ZHAQILANA", photo: "" },
+            { nim: "264110303080", nama: "ZIDNI HIDAYATI DAHLAN", photo: "" }
+        ];
+
+        const DEFAULT_PAYMENTS = {};
+        DEFAULT_STUDENTS.forEach(s => { DEFAULT_PAYMENTS[s.nim] = {}; });
+
+        const state = {
+            currentUser: null,
+            activeTab: 'dashboard',
+            activeWeek: 1,
+            weeklyFee: 5000,
+            qrisImage: '',
+            showJarangToStudents: false,
+            students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+            transactions: [],
+            payments: JSON.parse(JSON.stringify(DEFAULT_PAYMENTS)),
+            proofs: [],
+            fundRequests: [],
+            complaints: [],
+            selectedPayMethod: 'QRIS',
+            verifyFilter: 'all',
+            fundFilter: 'all',
+            fundSearch: '',
+            complaintFilter: 'all',
+            statusFilter: 'belum',
+            studentSearch: '',
+            jarangSearch: '',
+            txFilterType: 'all',
+            txFilterCat: 'all',
+            txSearch: '',
+            chartInstance: null,
+            editingPhotoNim: null,
+            tempPhotoBase64: ''
+        };
+
+        // ======================== STORAGE ========================
+        let cloudClient = null;
+
+        function getSerializableState() {
+            return {
+                students: state.students,
+                transactions: state.transactions,
+                payments: state.payments,
+                proofs: state.proofs,
+                fundRequests: state.fundRequests,
+                complaints: state.complaints,
+                qrisImage: state.qrisImage,
+                activeWeek: state.activeWeek,
+                showJarangToStudents: state.showJarangToStudents
+            };
+        }
+
+        function applyLoadedData(data) {
+            if (!data) return;
+            if (Array.isArray(data.students) && data.students.length > 0) state.students = data.students;
+            if (Array.isArray(data.transactions)) state.transactions = data.transactions;
+            if (data.payments) state.payments = data.payments;
+            if (Array.isArray(data.proofs)) state.proofs = data.proofs;
+            if (Array.isArray(data.fundRequests)) state.fundRequests = data.fundRequests;
+            if (Array.isArray(data.complaints)) state.complaints = data.complaints;
+            if (typeof data.qrisImage === 'string') state.qrisImage = data.qrisImage;
+            if (typeof data.activeWeek === 'number') state.activeWeek = data.activeWeek;
+            if (typeof data.showJarangToStudents === 'boolean') state.showJarangToStudents = data.showJarangToStudents;
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    applyLoadedData(JSON.parse(raw));
+                } else {
+                    saveState(true);
+                }
+            } catch (e) { console.warn('Storage error:', e); }
+            populateDatalist();
+
+            if (typeof window.__initCloudSync === 'function') {
+                window.__initCloudSync((remoteData) => {
+                    applyLoadedData(remoteData);
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(getSerializableState())); } catch {}
+                    populateDatalist();
+                    if (state.currentUser) {
+                        updateSidebarProfile();
+                        renderNav();
+                        renderMain();
+                    }
+                }).then((client) => {
+                    cloudClient = client;
+                    if (cloudClient) cloudClient.push(getSerializableState());
+                });
+            }
+        }
+
+        function saveState(skipCloud = false) {
+            const payload = getSerializableState();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                showToast('Penyimpanan lokal penuh! Gunakan foto berukuran lebih kecil.', 'error');
+            }
+            if (!skipCloud && cloudClient) {
+                cloudClient.push(payload);
+            }
+        }
+
+        function populateDatalist() {
+            const nameSel = document.getElementById('input-nama');
+            if (nameSel) {
+                const currentVal = nameSel.value;
+                nameSel.innerHTML = `<option value="">-- Pilih Nama Anda --</option>` + state.students.map(s => `<option value="${s.nama}">${s.nama}</option>`).join('');
+                if (currentVal) nameSel.value = currentVal;
+            }
+            const sel = document.getElementById('tx-student-nim');
+            if (sel) sel.innerHTML = `<option value="">-- Pemasukan Umum Kelas --</option>` + state.students.map(s => `<option value="${s.nim}">${s.nama} (${s.nim})</option>`).join('');
+            const wk = document.getElementById('tx-week');
+            if (wk) wk.innerHTML = WEEKS_LIST.map(w => `<option value="${w}">Minggu Ke-${w}</option>`).join('');
+        }
+
+        // ======================== HELPERS ========================
+        function formatRp(num) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num || 0);
+        }
+        function getInitials(name) {
+            if (!name) return '?';
+            const p = name.trim().split(/\s+/);
+            return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase();
+        }
+        function getTotals() {
+            const income = state.transactions.filter(t => t.type === 'pemasukan').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const expense = state.transactions.filter(t => t.type === 'pengeluaran').reduce((s, t) => s + Number(t.amount || 0), 0);
+            return { income, expense, balance: income - expense };
+        }
+        function getStudentPaymentStats(nim) {
+            const payObj = state.payments[nim] || {};
+            let paidWeeks = 0;
+            for (let w = 1; w <= state.activeWeek; w++) if (payObj[`week${w}`]) paidWeeks++;
+            const unpaidWeeks = Math.max(0, state.activeWeek - paidWeeks);
+            const arrears = unpaidWeeks * state.weeklyFee;
+            let statusLabel = 'Cukup Rajin', badgeClass = 'bg-gold-100 text-gold-700 border border-gold-400/40';
+            if (paidWeeks === 0) { statusLabel = 'Belum Pernah Bayar'; badgeClass = 'bg-rose-100 text-rose-700 border border-rose-200'; }
+            else if (paidWeeks < state.activeWeek / 2) { statusLabel = 'Jarang Bayar'; badgeClass = 'bg-orange-100 text-orange-700 border border-orange-200'; }
+            else if (paidWeeks < state.activeWeek) { statusLabel = 'Perlu Perhatian'; badgeClass = 'bg-amber-100 text-amber-800 border border-amber-200'; }
+            return { paidWeeks, unpaidWeeks, arrears, statusLabel, badgeClass };
+        }
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            const bg = {
+                success: 'bg-obsidian-950 text-gold-300 border border-gold-500/40',
+                error: 'bg-rose-700 text-white border border-rose-500',
+                warning: 'bg-amber-500 text-obsidian-950 border border-amber-600',
+                info: 'bg-zinc-800 text-zinc-100 border border-zinc-700'
+            };
+            const ic = { success: 'fa-circle-check text-gold-400', error: 'fa-circle-xmark', warning: 'fa-triangle-exclamation', info: 'fa-circle-info text-gold-300' };
+            const el = document.createElement('div');
+            el.className = `${bg[type] || bg.info} px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-bold pointer-events-auto fade-in`;
+            el.innerHTML = `<i class="fa-solid ${ic[type] || ic.info} text-sm"></i><span>${msg}</span>`;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 3400);
+        }
+        function customConfirm(title, message, onConfirm) {
+            const m = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            m.classList.remove('hidden'); m.classList.add('flex');
+            const ok = document.getElementById('confirm-ok-btn'), cancel = document.getElementById('confirm-cancel-btn');
+            const done = () => { m.classList.add('hidden'); m.classList.remove('flex'); ok.onclick = null; cancel.onclick = null; };
+            ok.onclick = () => { done(); onConfirm(); };
+            cancel.onclick = done;
+        }
+        function compressImage(file, maxW = 500, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const cv = document.createElement('canvas');
+                        let w = img.width, h = img.height;
+                        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+                        cv.width = w; cv.height = h;
+                        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(cv.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+        function openImageModal(src, title = 'Pratinjau Gambar') {
+            document.getElementById('image-modal-title').textContent = title;
+            document.getElementById('image-modal-src').src = src;
+            const m = document.getElementById('image-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeImageModal() {
+            const m = document.getElementById('image-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        // ======================== AUTH ========================
+        function switchLoginRole(role) {
+            const bm = document.getElementById('tab-login-mhs'), bb = document.getElementById('tab-login-bendahara');
+            const fm = document.getElementById('form-login-mhs'), fb = document.getElementById('form-login-bendahara');
+            if (role === 'mahasiswa') {
+                bm.className = 'py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-obsidian-950 text-gold-400 shadow-sm transition';
+                bb.className = 'py-2.5 text-xs sm:text-sm font-bold rounded-lg text-zinc-500 hover:text-obsidian-950 transition';
+                fm.classList.remove('hidden'); fb.classList.add('hidden');
+            } else {
+                bb.className = 'py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-obsidian-950 text-gold-400 shadow-sm transition';
+                bm.className = 'py-2.5 text-xs sm:text-sm font-bold rounded-lg text-zinc-500 hover:text-obsidian-950 transition';
+                fb.classList.remove('hidden'); fm.classList.add('hidden');
+            }
+        }
+        function togglePassword(inputId, iconId) {
+            const inp = document.getElementById(inputId), ic = document.getElementById(iconId);
+            if (inp.type === 'password') { inp.type = 'text'; ic.className = 'fa-solid fa-eye-slash'; }
+            else { inp.type = 'password'; ic.className = 'fa-solid fa-eye'; }
+        }
+        function fillDemo(nama, nim) {
+            document.getElementById('input-nama').value = nama;
+            document.getElementById('input-nim').value = nim;
+        }
+        function handleLoginMahasiswa(e) {
+            e.preventDefault();
+            const nama = document.getElementById('input-nama').value.trim().toLowerCase();
+            const nim = document.getElementById('input-nim').value.trim();
+            const found = state.students.find(s => s.nama.toLowerCase() === nama && s.nim === nim);
+            if (!found) {
+                const cekNama = state.students.find(s => s.nama.toLowerCase() === nama);
+                return showToast(cekNama ? 'NIM (kata sandi) tidak cocok!' : 'Nama mahasiswa tidak ditemukan!', 'error');
+            }
+            state.currentUser = { role: 'mahasiswa', nim: found.nim, nama: found.nama };
+            state.activeTab = 'dashboard';
+            enterApp();
+            showToast(`Selamat datang, ${found.nama}!`);
+        }
+        function handleLoginBendahara(e) {
+            e.preventDefault();
+            if (document.getElementById('input-pass-bendahara').value !== TREASURER_PASS) return showToast('Kata sandi bendahara salah!', 'error');
+            state.currentUser = { role: 'bendahara', nama: 'Bendahara HTN B' };
+            state.activeTab = 'dashboard';
+            enterApp();
+            showToast('Login berhasil sebagai Bendahara!');
+        }
+        function enterApp() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            updateSidebarProfile();
+            renderNav();
+            renderMain();
+        }
+        function handleLogout() {
+            state.currentUser = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('input-nim').value = '';
+            document.getElementById('input-pass-bendahara').value = '';
+            showToast('Anda telah keluar.', 'info');
+        }
+        function updateSidebarProfile() {
+            const av = document.getElementById('sidebar-avatar');
+            const nm = document.getElementById('sidebar-user-name');
+            const rl = document.getElementById('sidebar-user-role');
+            if (!state.currentUser) return;
+            nm.textContent = state.currentUser.nama;
+            rl.textContent = state.currentUser.role === 'bendahara' ? 'Administrator / Bendahara' : `NIM: ${state.currentUser.nim}`;
+            if (state.currentUser.role === 'mahasiswa') {
+                const mhs = state.students.find(s => s.nim === state.currentUser.nim);
+                if (mhs && mhs.photo) av.innerHTML = `<img src="${mhs.photo}" class="w-full h-full object-cover">`;
+                else av.textContent = getInitials(state.currentUser.nama);
+            } else {
+                av.innerHTML = `<i class="fa-solid fa-gavel text-sm"></i>`;
+            }
+            updateNotifBadges();
+        }
+
+        // ======================== PWA & NOTIFIKASI ========================
+        let deferredPrompt = null;
+        (function initPWA() {
+            try {
+                const manifestObj = {
+                    name: "Kas Kelas Hukum Tatanegara B",
+                    short_name: "Kas HTN B",
+                    start_url: ".",
+                    display: "standalone",
+                    background_color: "#09090b",
+                    theme_color: "#09090b",
+                    icons: [{
+                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2309090b'/%3E%3Ctext x='96' y='125' font-size='90' text-anchor='middle' fill='%23d4af37'%3E%E2%9A%96%3C/text%3E%3C/svg%3E",
+                        sizes: "192x192",
+                        type: "image/svg+xml"
+                    }]
+                };
+                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch {}
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                const btn = document.getElementById('btn-pwa-install-action');
+                if (btn) btn.classList.remove('hidden');
+            });
+        })();
+
+        function openInstallGuide() {
+            const btn = document.getElementById('btn-pwa-install-action');
+            if (btn) btn.classList.toggle('hidden', !deferredPrompt);
+            const m = document.getElementById('install-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeInstallGuide() {
+            const m = document.getElementById('install-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        async function triggerPWAInstall() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            closeInstallGuide();
+        }
+
+        function requestBrowserNotifPermission() {
+            if (!('Notification' in window)) return showToast('Browser ini tidak mendukung notifikasi sistem.', 'warning');
+            Notification.requestPermission().then(res => {
+                if (res === 'granted') showToast('Notifikasi perangkat berhasil diaktifkan!');
+                else showToast('Izin notifikasi ditolak atau belum diaktifkan.', 'info');
+            });
+        }
+
+        function getNotificationsForUser() {
+            const list = [];
+            if (!state.currentUser) return list;
+            if (state.currentUser.role === 'bendahara') {
+                state.proofs.filter(p => p.status === 'pending').forEach(p => {
+                    list.push({ icon: 'fa-money-bill-wave', color: 'text-gold-600 bg-gold-100', title: `Pembayaran Baru: ${p.nama}`, desc: `${p.method} • Minggu Ke-${p.week} • ${formatRp(p.amount)} (Menunggu Verifikasi)`, action: `closeNotifModal(); switchTab('verifikasi')` });
+                });
+                state.fundRequests.filter(f => f.status === 'pending').forEach(f => {
+                    list.push({ icon: 'fa-hand-holding-dollar', color: 'text-amber-700 bg-amber-100', title: `Pengajuan Dana: ${f.title}`, desc: `Oleh ${f.nama} • ${f.category} • ${formatRp(f.amount)}`, action: `closeNotifModal(); switchTab('persetujuan-dana')` });
+                });
+                state.complaints.filter(c => c.status === 'open').forEach(c => {
+                    list.push({ icon: 'fa-comments', color: 'text-rose-700 bg-rose-100', title: `Kritik/Saran Baru`, desc: `${c.isAnonymous ? 'Anonim' : c.nama} • ${c.category}`, action: `closeNotifModal(); switchTab('kritik')` });
+                });
+            } else {
+                const stats = getStudentPaymentStats(state.currentUser.nim);
+                if (stats.unpaidWeeks > 0) {
+                    list.push({ icon: 'fa-triangle-exclamation', color: 'text-rose-700 bg-rose-100', title: `Pengingat Kas: ${stats.statusLabel}`, desc: `Anda memiliki tunggakan ${stats.unpaidWeeks} minggu (${formatRp(stats.arrears)}). Segera lakukan pembayaran.`, action: `closeNotifModal(); switchTab('bayar-kas')` });
+                }
+                state.transactions.filter(t => t.type === 'pengeluaran').slice(0, 5).forEach(t => {
+                    list.push({ icon: 'fa-arrow-trend-down', color: 'text-zinc-800 bg-zinc-200', title: `Pengeluaran Kelas: ${t.category}`, desc: `${t.description} • -${formatRp(t.amount)} (${t.date})`, action: `closeNotifModal(); switchTab('dashboard')` });
+                });
+                state.proofs.filter(p => p.nim === state.currentUser.nim && p.status !== 'pending').slice(0, 3).forEach(p => {
+                    list.push({ icon: p.status === 'approved' ? 'fa-circle-check' : 'fa-circle-xmark', color: p.status === 'approved' ? 'text-emerald-700 bg-emerald-100' : 'text-rose-700 bg-rose-100', title: `Pembayaran M${p.week} ${p.status === 'approved' ? 'Disetujui (Lunas)' : 'Ditolak'}`, desc: p.status === 'rejected' && p.rejectReason ? `Alasan: ${p.rejectReason}` : `${p.method} • ${formatRp(p.amount)}`, action: `closeNotifModal(); switchTab('bayar-kas')` });
+                });
+            }
+            return list;
+        }
+
+        function updateNotifBadges() {
+            const count = getNotificationsForUser().length;
+            ['desktop-notif-badge', 'mobile-notif-badge'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = count;
+                el.classList.toggle('hidden', count === 0);
+            });
+        }
+
+        function openNotifModal() {
+            const list = getNotificationsForUser();
+            const container = document.getElementById('notif-list');
+            container.innerHTML = list.length === 0
+                ? `<div class="py-10 text-center text-zinc-400 text-xs"><i class="fa-regular fa-bell-slash text-2xl block mb-2 opacity-50"></i>Belum ada notifikasi baru.</div>`
+                : list.map(n => `
+                    <button onclick="${n.action}" class="w-full text-left p-3 rounded-xl bg-white border border-zinc-200 hover:border-gold-400 shadow-sm flex items-start gap-3 transition">
+                        <div class="w-9 h-9 rounded-xl ${n.color} flex items-center justify-center shrink-0 text-sm"><i class="fa-solid ${n.icon}"></i></div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-obsidian-950">${n.title}</p>
+                            <p class="text-[11px] text-zinc-600 mt-0.5 leading-snug">${n.desc}</p>
+                        </div>
+                    </button>`).join('');
+            const m = document.getElementById('notif-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeNotifModal() {
+            const m = document.getElementById('notif-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        // ======================== NAVIGASI ========================
+        function getNavItems() {
+            const pendingCount = state.proofs.filter(p => p.status === 'pending').length;
+            const pendingFund = state.fundRequests.filter(f => f.status === 'pending').length;
+            const openComplaint = state.complaints.filter(c => c.status === 'open').length;
+            const jarangCount = state.students.filter(s => getStudentPaymentStats(s.nim).paidWeeks < state.activeWeek).length;
+            if (state.currentUser?.role === 'bendahara') {
+                return [
+                    { id: 'dashboard', label: 'Info Keuangan', icon: 'fa-chart-pie' },
+                    { id: 'jarang-bayar', label: 'Jarang Bayar', icon: 'fa-triangle-exclamation', badge: jarangCount },
+                    { id: 'verifikasi', label: 'Verifikasi', icon: 'fa-clipboard-check', badge: pendingCount },
+                    { id: 'persetujuan-dana', label: 'Pengajuan Dana', icon: 'fa-hand-holding-dollar', badge: pendingFund },
+                    { id: 'kritik', label: 'Kritik & Saran', icon: 'fa-comments', badge: openComplaint },
+                    { id: 'transaksi', label: 'Transaksi', icon: 'fa-money-bill-transfer' },
+                    { id: 'mahasiswa', label: 'Mahasiswa & Foto', icon: 'fa-users' },
+                    { id: 'qris', label: 'Kelola QRIS', icon: 'fa-qrcode' }
+                ];
+            }
+            const myPending = state.proofs.filter(p => p.nim === state.currentUser?.nim && p.status === 'pending').length;
+            const myPendingFund = state.fundRequests.filter(f => f.nim === state.currentUser?.nim && f.status === 'pending').length;
+            const myReplied = state.complaints.filter(c => c.nim === state.currentUser?.nim && c.status === 'replied').length;
+            const mhsNav = [
+                { id: 'dashboard', label: 'Info Keuangan', icon: 'fa-chart-pie' },
+                ...(state.showJarangToStudents ? [{ id: 'jarang-bayar', label: 'Jarang Bayar', icon: 'fa-triangle-exclamation', badge: jarangCount }] : []),
+                { id: 'belum-bayar', label: 'Status Bayar', icon: 'fa-users' },
+                { id: 'bayar-kas', label: 'Bayar Kas', icon: 'fa-wallet', badge: myPending },
+                { id: 'ajukan-dana', label: 'Ajukan Dana', icon: 'fa-hand-holding-dollar', badge: myPendingFund },
+                { id: 'kritik', label: 'Kritik & Saran', icon: 'fa-comments', badge: myReplied }
+            ];
+            return mhsNav;
+        }
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            renderNav();
+            renderMain();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function renderNav() {
+            const items = getNavItems();
+            document.getElementById('desktop-nav').innerHTML = items.map(it => {
+                const active = state.activeTab === it.id;
+                return `<button onclick="switchTab('${it.id}')" class="w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs font-bold transition ${active ? 'bg-gradient-to-r from-gold-500/20 to-transparent text-gold-300 border-l-2 border-gold-400' : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'}">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid ${it.icon} w-4 text-center ${active ? 'text-gold-400' : ''}"></i> ${it.label}</span>
+                    ${it.badge > 0 ? `<span class="px-1.5 py-0.5 text-[10px] rounded-full ${it.id==='jarang-bayar'?'bg-rose-600 text-white':'bg-gold-500 text-obsidian-950'} font-extrabold">${it.badge}</span>` : ''}
+                </button>`;
+            }).join('');
+            document.getElementById('mobile-nav').innerHTML = items.map(it => {
+                const active = state.activeTab === it.id;
+                return `<button onclick="switchTab('${it.id}')" class="relative flex flex-col items-center justify-center py-1 px-2 rounded-xl shrink-0 transition ${active ? 'text-gold-400 font-extrabold' : 'text-zinc-500 font-medium'}">
+                    <i class="fa-solid ${it.icon} text-sm"></i>
+                    <span class="text-[9px] mt-0.5">${it.label.split(' ')[0]}</span>
+                    ${it.badge > 0 ? `<span class="absolute top-0 right-0.5 w-3.5 h-3.5 rounded-full ${it.id==='jarang-bayar'?'bg-rose-600 text-white':'bg-gold-500 text-obsidian-950'} text-[8px] font-extrabold flex items-center justify-center">${it.badge}</span>` : ''}
+                </button>`;
+            }).join('');
+        }
+
+        // ======================== RENDER MAIN ========================
+        function renderMain() {
+            const container = document.getElementById('main-content');
+            const titleEl = document.getElementById('page-title');
+            const subEl = document.getElementById('page-subtitle');
+            const mTitle = document.getElementById('mobile-header-title');
+            const actionsEl = document.getElementById('header-actions');
+            actionsEl.innerHTML = '';
+
+            if (state.activeTab === 'dashboard') {
+                titleEl.textContent = mTitle.textContent = 'Info Keuangan Kelas';
+                subEl.textContent = 'Transparansi pemasukan, pengeluaran, dan saldo akhir kas HTN B';
+                if (state.currentUser?.role === 'bendahara') {
+                    actionsEl.innerHTML = `
+                        <button onclick="openTxModal(null, 'pemasukan')" class="px-3.5 py-2 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 text-xs font-bold shadow transition"><i class="fa-solid fa-plus mr-1"></i> Input Pemasukan/Cash</button>
+                        <button onclick="handleResetData()" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition"><i class="fa-solid fa-rotate-left mr-1"></i> Reset ke Nol</button>
+                    `;
+                }
+                container.innerHTML = renderDashboardHTML();
+                setTimeout(renderFinanceChart, 60);
+            } else if (state.activeTab === 'jarang-bayar') {
+                if (state.currentUser?.role !== 'bendahara' && !state.showJarangToStudents) {
+                    state.activeTab = 'dashboard';
+                    renderNav();
+                    return renderMain();
+                }
+                titleEl.textContent = mTitle.textContent = 'Pantauan Jarang Bayar Kas';
+                subEl.textContent = `Daftar terbuka mahasiswa yang jarang membayar hingga Minggu Ke-${state.activeWeek}`;
+                container.innerHTML = renderJarangBayarHTML();
+            } else if (state.activeTab === 'belum-bayar') {
+                titleEl.textContent = mTitle.textContent = 'Status Bayar & Foto';
+                subEl.textContent = `Status pelunasan iuran (${formatRp(state.weeklyFee)}) untuk ${state.students.length} mahasiswa aktif`;
+                container.innerHTML = renderStatusBayarHTML(false);
+            } else if (state.activeTab === 'bayar-kas') {
+                titleEl.textContent = mTitle.textContent = 'Bayar Kas (Cash / QRIS)';
+                subEl.textContent = 'Setiap pembayaran wajib diverifikasi Bendahara sebelum status berubah menjadi Lunas';
+                container.innerHTML = renderBayarKasHTML();
+            } else if (state.activeTab === 'ajukan-dana') {
+                titleEl.textContent = mTitle.textContent = 'Ajukan Dana ke Bendahara';
+                subEl.textContent = 'Ajukan keperluan Sekretaris, Bendahara, PDD, Co. PJ, Donasi, Jenguk Sakit, Konsumsi, atau Apresiasi';
+                container.innerHTML = renderAjukanDanaHTML();
+            } else if (state.activeTab === 'persetujuan-dana') {
+                titleEl.textContent = mTitle.textContent = 'Persetujuan Pengajuan Dana';
+                subEl.textContent = 'Tinjau pengajuan dana dari mahasiswa lalu Setujui & Cairkan atau Tolak';
+                container.innerHTML = renderPersetujuanDanaHTML();
+            } else if (state.activeTab === 'kritik') {
+                if (state.currentUser?.role === 'bendahara') {
+                    titleEl.textContent = mTitle.textContent = 'Kritik, Saran & Komplain';
+                    subEl.textContent = 'Tinjau masukan dari mahasiswa dan berikan balasan langsung';
+                    container.innerHTML = renderKritikBendaharaHTML();
+                } else {
+                    titleEl.textContent = mTitle.textContent = 'Kritik, Saran & Komplain';
+                    subEl.textContent = 'Sampaikan kritik, saran, atau komplain langsung kepada Bendahara kelas';
+                    container.innerHTML = renderKritikMahasiswaHTML();
+                }
+            } else if (state.activeTab === 'verifikasi') {
+                titleEl.textContent = mTitle.textContent = 'Verifikasi Pembayaran';
+                subEl.textContent = 'Periksa pengajuan Cash & QRIS dari mahasiswa lalu Setujui atau Tolak';
+                container.innerHTML = renderVerifikasiHTML();
+            } else if (state.activeTab === 'transaksi') {
+                titleEl.textContent = mTitle.textContent = 'Kelola Transaksi & Cash';
+                subEl.textContent = 'Catat, edit, dan hapus pemasukan maupun pengeluaran kelas secara mandiri';
+                actionsEl.innerHTML = `<button onclick="openTxModal(null, 'pemasukan')" class="px-4 py-2 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 text-xs font-bold shadow transition"><i class="fa-solid fa-plus mr-1.5"></i> Catat Transaksi</button>`;
+                container.innerHTML = renderTransaksiBendaharaHTML();
+            } else if (state.activeTab === 'mahasiswa') {
+                titleEl.textContent = mTitle.textContent = 'Kelola Mahasiswa & Foto';
+                subEl.textContent = `Total ${state.students.length} mahasiswa aktif (No. 11, 26, 28, 39 dihapus)`;
+                actionsEl.innerHTML = `<button onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 text-xs font-bold shadow transition"><i class="fa-solid fa-user-plus mr-1.5"></i> Tambah Mahasiswa</button>`;
+                container.innerHTML = renderStatusBayarHTML(true);
+            } else if (state.activeTab === 'qris') {
+                titleEl.textContent = mTitle.textContent = 'Kelola QRIS Bendahara';
+                subEl.textContent = 'Atur gambar QRIS yang ditampilkan di halaman pembayaran mahasiswa';
+                container.innerHTML = renderKelolaQRISHTML();
+            }
+        }
+
+        // ======================== SUMMARY CARDS ========================
+        function renderSummaryCards() {
+            const { income, expense, balance } = getTotals();
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-gradient-to-br from-obsidian-950 via-zinc-900 to-neutral-900 text-white rounded-2xl p-5 shadow-lg border border-gold-500/40 relative overflow-hidden">
+                        <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-gold-500/15 blur-xl"></div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Saldo Akhir Kas</p>
+                        <p class="text-2xl font-extrabold mt-1 text-gold-400">${formatRp(balance)}</p>
+                        <p class="text-[11px] text-zinc-400 mt-2"><i class="fa-solid fa-vault text-gold-500 mr-1"></i> Dana aktif tersedia</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Total Pemasukan</p>
+                            <span class="w-8 h-8 rounded-lg bg-gold-100 text-gold-700 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                        </div>
+                        <p class="text-2xl font-extrabold mt-1 text-obsidian-950">${formatRp(income)}</p>
+                        <p class="text-[11px] text-zinc-400 mt-2">${state.transactions.filter(t=>t.type==='pemasukan').length} transaksi masuk</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Total Pengeluaran</p>
+                            <span class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-down"></i></span>
+                        </div>
+                        <p class="text-2xl font-extrabold mt-1 text-rose-700">${formatRp(expense)}</p>
+                        <p class="text-[11px] text-zinc-400 mt-2">${state.transactions.filter(t=>t.type==='pengeluaran').length} transaksi keluar</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ======================== DASHBOARD ========================
+        function renderDashboardHTML() {
+            const allCats = [...new Set([...CATEGORIES.pemasukan, ...CATEGORIES.pengeluaran, ...FUND_CATEGORIES])];
+            const q = state.txSearch.toLowerCase();
+            const list = [...state.transactions]
+                .filter(t => state.txFilterType === 'all' || t.type === state.txFilterType)
+                .filter(t => state.txFilterCat === 'all' || t.category === state.txFilterCat)
+                .filter(t => (t.description||'').toLowerCase().includes(q) || (t.category||'').toLowerCase().includes(q) || (t.studentName||'').toLowerCase().includes(q))
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            const isBen = state.currentUser?.role === 'bendahara';
+            const topJarang = [...state.students].map(s => ({ ...s, stats: getStudentPaymentStats(s.nim) })).filter(s => s.stats.unpaidWeeks > 0).sort((a, b) => a.stats.paidWeeks - b.stats.paidWeeks).slice(0, 4);
+
+            return `
+                ${renderSummaryCards()}
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <div class="${(isBen || state.showJarangToStudents) ? 'lg:col-span-2' : 'lg:col-span-3'} bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+                        <h3 class="font-bold text-obsidian-950 text-sm mb-3 flex items-center gap-2"><i class="fa-solid fa-chart-column text-gold-600"></i> Grafik Pemasukan vs Pengeluaran</h3>
+                        <div class="relative h-64 w-full"><canvas id="finance-chart"></canvas></div>
+                    </div>
+                    ${(isBen || state.showJarangToStudents) ? `
+                    <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-bold text-obsidian-950 text-sm flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Pantauan Jarang Bayar</h3>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600">M${state.activeWeek}</span>
+                            </div>
+                            ${topJarang.length === 0
+                                ? `<div class="py-8 text-center text-emerald-700 text-xs font-bold"><i class="fa-solid fa-circle-check text-2xl mb-1 block"></i>Semua lunas!</div>`
+                                : `<div class="space-y-2.5">${topJarang.map(s => `
+                                    <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-zinc-50 border border-zinc-100">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            ${s.photo ? `<img src="${s.photo}" class="w-8 h-8 rounded-full object-cover border border-obsidian-950 shrink-0">` : `<div class="w-8 h-8 rounded-full bg-obsidian-950 text-gold-400 font-bold text-[10px] flex items-center justify-center shrink-0">${getInitials(s.nama)}</div>`}
+                                            <div class="min-w-0">
+                                                <p class="text-[11px] font-bold text-obsidian-950 truncate">${s.nama}</p>
+                                                <p class="text-[10px] text-rose-600 font-semibold">Tunggakan: ${formatRp(s.stats.arrears)}</p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${s.stats.badgeClass}">${s.stats.paidWeeks}/${state.activeWeek}</span>
+                                    </div>`).join('')}</div>`
+                            }
+                        </div>
+                        <button onclick="switchTab('jarang-bayar')" class="mt-4 w-full py-2.5 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 text-xs font-bold transition shadow">
+                            Lihat Semua (${state.students.filter(s=>getStudentPaymentStats(s.nim).unpaidWeeks>0).length})
+                        </button>
+                    </div>
+                    ` : ''}
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <h3 class="font-bold text-obsidian-950 text-sm">Riwayat Transaksi Terbuka (${list.length})</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <select onchange="state.txFilterType=this.value; renderMain()" class="px-3 py-1.5 rounded-xl border border-zinc-300 text-xs font-semibold outline-none focus:border-gold-500">
+                                <option value="all" ${state.txFilterType==='all'?'selected':''}>Semua Tipe</option>
+                                <option value="pemasukan" ${state.txFilterType==='pemasukan'?'selected':''}>Pemasukan</option>
+                                <option value="pengeluaran" ${state.txFilterType==='pengeluaran'?'selected':''}>Pengeluaran</option>
+                            </select>
+                            <select onchange="state.txFilterCat=this.value; renderMain()" class="px-3 py-1.5 rounded-xl border border-zinc-300 text-xs font-semibold outline-none focus:border-gold-500">
+                                <option value="all" ${state.txFilterCat==='all'?'selected':''}>Semua Kategori</option>
+                                ${allCats.map(c => `<option value="${c}" ${state.txFilterCat===c?'selected':''}>${c}</option>`).join('')}
+                            </select>
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 text-[11px]"></i>
+                                <input type="text" value="${state.txSearch}" oninput="state.txSearch=this.value; renderMain()" placeholder="Cari transaksi..."
+                                    class="pl-7 pr-3 py-1.5 rounded-xl border border-zinc-300 text-xs outline-none focus:border-gold-500 w-40 sm:w-48">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-zinc-200 text-[11px] uppercase text-zinc-400">
+                                    <th class="py-2.5 pr-3">Tanggal</th>
+                                    <th class="py-2.5 px-3">Kategori / Metode</th>
+                                    <th class="py-2.5 px-3">Keterangan</th>
+                                    <th class="py-2.5 px-3 text-right">Nominal</th>
+                                    ${isBen ? `<th class="py-2.5 pl-3 text-center">Aksi</th>` : ''}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-100 text-xs">
+                                ${list.length === 0 ? `<tr><td colspan="${isBen?5:4}" class="py-10 text-center text-zinc-400 font-medium"><i class="fa-solid fa-inbox text-2xl block mb-1 opacity-40"></i>Belum ada transaksi. Saldo dimulai dari <strong>Rp 0</strong>.</td></tr>` : list.map(t => `
+                                    <tr class="hover:bg-zinc-50">
+                                        <td class="py-3 pr-3 text-zinc-500 whitespace-nowrap">${t.date}</td>
+                                        <td class="py-3 px-3">
+                                            <span class="px-2 py-0.5 rounded-md font-bold text-[10px] ${t.type==='pemasukan'?'bg-gold-100 text-gold-700':'bg-zinc-200 text-zinc-800'}">${t.category}</span>
+                                            ${t.method ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600 text-[9px] font-semibold">${t.method}</span>` : ''}
+                                        </td>
+                                        <td class="py-3 px-3 font-medium text-obsidian-950">${t.description}</td>
+                                        <td class="py-3 px-3 text-right font-bold whitespace-nowrap ${t.type==='pemasukan'?'text-emerald-700':'text-rose-700'}">${t.type==='pemasukan'?'+':'-'}${formatRp(t.amount)}</td>
+                                        ${isBen ? `<td class="py-3 pl-3 text-center whitespace-nowrap">
+                                            <button onclick="openTxModal('${t.id}')" class="p-1.5 text-zinc-500 hover:text-gold-600" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                            <button onclick="deleteTx('${t.id}')" class="p-1.5 text-zinc-500 hover:text-rose-600" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                                        </td>` : ''}
+                                    </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTransaksiBendaharaHTML() {
+            return renderDashboardHTML();
+        }
+
+        function renderFinanceChart() {
+            const canvas = document.getElementById('finance-chart');
+            if (!canvas) return;
+            if (state.chartInstance) state.chartInstance.destroy();
+            const mapIn = {}, mapOut = {};
+            state.transactions.forEach(t => {
+                if (t.type === 'pemasukan') mapIn[t.category] = (mapIn[t.category] || 0) + Number(t.amount);
+                else mapOut[t.category] = (mapOut[t.category] || 0) + Number(t.amount);
+            });
+            const labels = [...new Set([...Object.keys(mapIn), ...Object.keys(mapOut)])];
+            state.chartInstance = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: labels.length ? labels : ['Belum Ada Transaksi'],
+                    datasets: [
+                        { label: 'Pemasukan', data: labels.length ? labels.map(l => mapIn[l] || 0) : [0], backgroundColor: '#d4af37', borderRadius: 6 },
+                        { label: 'Pengeluaran', data: labels.length ? labels.map(l => mapOut[l] || 0) : [0], backgroundColor: '#18181b', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } } },
+                    scales: { x: { ticks: { font: { size: 10 } } }, y: { beginAtZero: true, ticks: { font: { size: 10 }, callback: v => 'Rp' + (v >= 1000 ? (v/1000)+'k' : v) } } }
+                }
+            });
+        }
+
+        // ======================== JARANG BAYAR ========================
+        function toggleJarangVisibility() {
+            state.showJarangToStudents = !state.showJarangToStudents;
+            saveState();
+            renderNav();
+            renderMain();
+            showToast(state.showJarangToStudents ? 'Daftar Jarang Bayar kini DITAMPILKAN di semua akun mahasiswa.' : 'Daftar Jarang Bayar kini DISEMBUNYIKAN dari akun mahasiswa.', state.showJarangToStudents ? 'success' : 'info');
+        }
+
+        function renderJarangBayarHTML() {
+            const isBen = state.currentUser?.role === 'bendahara';
+            const q = state.jarangSearch.toLowerCase();
+            const list = state.students.map(s => ({ ...s, stats: getStudentPaymentStats(s.nim) }))
+                .filter(s => s.nama.toLowerCase().includes(q) || s.nim.includes(q))
+                .sort((a, b) => a.stats.paidWeeks - b.stats.paidWeeks || a.nama.localeCompare(b.nama));
+            const neverPaidCount = list.filter(s => s.stats.paidWeeks === 0).length;
+            const totalArrears = list.reduce((sum, s) => sum + s.stats.arrears, 0);
+
+            return `
+                ${isBen ? `
+                <div class="bg-white rounded-2xl p-4 border ${state.showJarangToStudents ? 'border-emerald-300 bg-emerald-50/40' : 'border-amber-300 bg-amber-50/50'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl ${state.showJarangToStudents ? 'bg-emerald-600 text-white' : 'bg-obsidian-950 text-gold-400'} flex items-center justify-center shrink-0">
+                            <i class="fa-solid ${state.showJarangToStudents ? 'fa-eye' : 'fa-eye-slash'}"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-obsidian-950">Visibilitas di Akun Mahasiswa: <span class="${state.showJarangToStudents ? 'text-emerald-700' : 'text-amber-800'}">${state.showJarangToStudents ? 'Sedang Ditampilkan' : 'Disembunyikan'}</span></p>
+                            <p class="text-[11px] text-zinc-600 mt-0.5">Hanya Bendahara yang dapat memunculkan atau menyembunyikan menu Jarang Bayar ini di akun mahasiswa.</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleJarangVisibility()" class="px-4 py-2.5 rounded-xl font-bold text-xs shadow transition shrink-0 ${state.showJarangToStudents ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-obsidian-950 hover:bg-zinc-800 text-gold-400'}">
+                        <i class="fa-solid ${state.showJarangToStudents ? 'fa-eye-slash' : 'fa-eye'} mr-1.5"></i>
+                        ${state.showJarangToStudents ? 'Sembunyikan dari Mahasiswa' : 'Munculkan di Akun Mahasiswa'}
+                    </button>
+                </div>
+                ` : ''}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-obsidian-950 text-white rounded-2xl p-4 border border-gold-500/30 shadow">
+                        <p class="text-[11px] font-bold text-zinc-400 uppercase">Periode Pantauan</p>
+                        <p class="text-xl font-extrabold text-gold-400 mt-0.5">Minggu 1 – ${state.activeWeek}</p>
+                        <p class="text-[10px] text-zinc-400 mt-1">Target: ${formatRp(state.activeWeek * state.weeklyFee)} / mahasiswa</p>
+                    </div>
+                    <div class="bg-rose-50 rounded-2xl p-4 border border-rose-200 shadow-sm">
+                        <p class="text-[11px] font-bold text-rose-700 uppercase">Belum Pernah Bayar</p>
+                        <p class="text-xl font-extrabold text-rose-700 mt-0.5">${neverPaidCount} Mahasiswa</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm">
+                        <p class="text-[11px] font-bold text-zinc-500 uppercase">Total Tunggakan Kelas</p>
+                        <p class="text-xl font-extrabold text-obsidian-950 mt-0.5">${formatRp(totalArrears)}</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200 shadow-sm space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-zinc-600">Hitung sampai:</span>
+                            <select onchange="state.activeWeek=Number(this.value); saveState(); renderNav(); renderMain()" class="px-3 py-2 rounded-xl border border-zinc-300 text-xs font-bold text-obsidian-950 outline-none focus:border-gold-500">
+                                ${WEEKS_LIST.map(w => `<option value="${w}" ${w===state.activeWeek?'selected':''}>Minggu Ke-${w}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="relative w-full md:w-64">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+                            <input type="text" value="${state.jarangSearch}" oninput="state.jarangSearch=this.value; renderMain()" placeholder="Cari nama atau NIM..."
+                                class="w-full pl-8 pr-3 py-2 rounded-xl border border-zinc-300 text-xs outline-none focus:border-gold-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        ${list.map(s => `
+                            <div class="p-3.5 rounded-2xl border ${s.stats.paidWeeks === 0 ? 'border-rose-200 bg-rose-50/40' : 'border-zinc-200 bg-zinc-50/60'} flex flex-col justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    ${s.photo ? `<img src="${s.photo}" class="w-12 h-12 rounded-full object-cover border-2 border-obsidian-950 shrink-0">` : `<div class="w-12 h-12 rounded-full bg-obsidian-950 text-gold-400 font-bold text-xs flex items-center justify-center border-2 border-gold-500/40 shrink-0">${getInitials(s.nama)}</div>`}
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-obsidian-950 truncate">${s.nama}</p>
+                                        <p class="text-[11px] font-mono text-zinc-500">${s.nim}</p>
+                                        <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold ${s.stats.badgeClass}">${s.stats.statusLabel}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between pt-2 border-t border-zinc-200/80 text-[11px]">
+                                    <span class="text-zinc-600">Bayar: <strong class="text-obsidian-950">${s.stats.paidWeeks} / ${state.activeWeek}</strong> mgg</span>
+                                    <span class="font-bold ${s.stats.arrears > 0 ? 'text-rose-700' : 'text-emerald-700'}">${s.stats.arrears > 0 ? 'Tunggakan ' + formatRp(s.stats.arrears) : 'Lunas'}</span>
+                                </div>
+                            </div>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ======================== STATUS BAYAR & FOTO ========================
+        function renderStatusBayarHTML(isBendahara) {
+            const wk = `week${state.activeWeek}`;
+            const q = state.studentSearch.toLowerCase();
+            const totalPaid = state.students.filter(s => state.payments[s.nim]?.[wk]).length;
+            const totalUnpaid = state.students.length - totalPaid;
+            const filtered = state.students.filter(s => {
+                const matchQ = s.nama.toLowerCase().includes(q) || s.nim.includes(q);
+                const isPaid = Boolean(state.payments[s.nim]?.[wk]);
+                if (!matchQ) return false;
+                if (state.statusFilter === 'belum') return !isPaid;
+                if (state.statusFilter === 'lunas') return isPaid;
+                return true;
+            });
+
+            return `
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-white rounded-2xl p-4 border border-zinc-200 shadow-sm text-center"><p class="text-[11px] font-bold text-zinc-400 uppercase">Total Aktif</p><p class="text-xl font-extrabold text-obsidian-950">${state.students.length}</p></div>
+                    <div class="bg-gold-100/60 rounded-2xl p-4 border border-gold-400/40 text-center"><p class="text-[11px] font-bold text-gold-700 uppercase">Sudah Lunas</p><p class="text-xl font-extrabold text-obsidian-950">${totalPaid}</p></div>
+                    <div class="bg-rose-50 rounded-2xl p-4 border border-rose-200 text-center"><p class="text-[11px] font-bold text-rose-700 uppercase">Belum Bayar</p><p class="text-xl font-extrabold text-rose-700">${totalUnpaid}</p></div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200 shadow-sm space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select onchange="state.activeWeek=Number(this.value); saveState(); renderNav(); renderMain()" class="px-3 py-2 rounded-xl border border-zinc-300 text-xs font-bold text-obsidian-950 outline-none focus:border-gold-500">
+                                ${WEEKS_LIST.map(w => `<option value="${w}" ${w===state.activeWeek?'selected':''}>Minggu Ke-${w}</option>`).join('')}
+                            </select>
+                            <div class="inline-flex bg-zinc-100 p-1 rounded-xl border border-zinc-200">
+                                <button onclick="state.statusFilter='belum'; renderMain()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition ${state.statusFilter==='belum'?'bg-obsidian-950 text-gold-400 shadow':'text-zinc-600'}">Belum (${totalUnpaid})</button>
+                                <button onclick="state.statusFilter='lunas'; renderMain()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition ${state.statusFilter==='lunas'?'bg-gold-500 text-obsidian-950 shadow':'text-zinc-600'}">Lunas (${totalPaid})</button>
+                                <button onclick="state.statusFilter='semua'; renderMain()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition ${state.statusFilter==='semua'?'bg-white text-obsidian-950 shadow':'text-zinc-600'}">Semua</button>
+                            </div>
+                        </div>
+                        <div class="relative w-full md:w-64">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+                            <input type="text" value="${state.studentSearch}" oninput="state.studentSearch=this.value; renderMain()" placeholder="Cari nama atau NIM..."
+                                class="w-full pl-8 pr-3 py-2 rounded-xl border border-zinc-300 text-xs outline-none focus:border-gold-500">
+                        </div>
+                    </div>
+                    ${filtered.length === 0 ? `<div class="py-10 text-center text-zinc-400 text-sm">Tidak ada data mahasiswa untuk filter ini.</div>` : `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        ${filtered.map(s => {
+                            const isPaid = Boolean(state.payments[s.nim]?.[wk]);
+                            const canEditPhoto = isBendahara || (state.currentUser?.nim === s.nim);
+                            return `
+                                <div class="p-3.5 rounded-2xl border ${isPaid ? 'border-gold-500/50 bg-gold-100/20' : 'border-zinc-200 bg-zinc-50/70'} flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        ${canEditPhoto ? `<button onclick="openPhotoModal('${s.nim}')" class="relative shrink-0" title="Ganti foto">
+                                            ${s.photo ? `<img src="${s.photo}" class="w-12 h-12 rounded-full object-cover border-2 ${isPaid?'border-gold-500':'border-obsidian-950'}">` : `<div class="w-12 h-12 rounded-full bg-obsidian-950 text-gold-400 font-bold text-xs flex items-center justify-center border-2 border-zinc-700 shadow">${getInitials(s.nama)}</div>`}
+                                            <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-white text-obsidian-950 border border-zinc-300 flex items-center justify-center text-[8px] shadow"><i class="fa-solid fa-camera"></i></span>
+                                        </button>` : `<div class="shrink-0">
+                                            ${s.photo ? `<img src="${s.photo}" class="w-12 h-12 rounded-full object-cover border-2 ${isPaid?'border-gold-500':'border-zinc-400'}">` : `<div class="w-12 h-12 rounded-full bg-obsidian-950 text-gold-400 font-bold text-xs flex items-center justify-center border-2 border-zinc-700 shadow">${getInitials(s.nama)}</div>`}
+                                        </div>`}
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-obsidian-950 truncate">${s.nama}</p>
+                                            <div class="flex items-center gap-1.5 mt-0.5">
+                                                <p class="text-[11px] font-mono text-zinc-500">${s.nim}</p>
+                                                ${isBendahara ? `<button onclick="openStudentModal('${s.nim}')" class="text-zinc-400 hover:text-gold-600 text-[10px]"><i class="fa-solid fa-pen"></i></button><button onclick="deleteStudent('${s.nim}')" class="text-zinc-400 hover:text-rose-600 text-[10px]"><i class="fa-solid fa-trash"></i></button>` : ''}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    ${isBendahara ? `<button onclick="togglePayment('${s.nim}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 shadow-sm ${isPaid ? 'bg-gold-500 text-obsidian-950' : 'bg-white text-rose-700 border border-rose-200 hover:bg-obsidian-950 hover:text-gold-400'}">${isPaid ? '<i class="fa-solid fa-check mr-1"></i>Lunas' : 'Belum'}</button>`
+                                    : `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${isPaid ? 'bg-gold-100 text-gold-700 border border-gold-400/40' : 'bg-rose-100 text-rose-700'}">${isPaid ? 'Lunas' : 'Belum'}</span>`}
+                                </div>`;
+                        }).join('')}
+                    </div>`}
+                </div>
+            `;
+        }
+
+        function togglePayment(nim) {
+            const wk = `week${state.activeWeek}`;
+            if (!state.payments[nim]) state.payments[nim] = {};
+            state.payments[nim][wk] = !state.payments[nim][wk];
+            saveState(); renderNav(); renderMain();
+            const mhs = state.students.find(s => s.nim === nim);
+            showToast(`${mhs?.nama || nim}: ${state.payments[nim][wk] ? 'Lunas' : 'Belum Bayar'}`);
+        }
+        function openStudentModal(nim = null) {
+            const m = document.getElementById('student-modal');
+            if (nim) {
+                const s = state.students.find(x => x.nim === nim);
+                if (!s) return;
+                document.getElementById('student-modal-title').textContent = 'Edit Mahasiswa';
+                document.getElementById('edit-student-old-nim').value = s.nim;
+                document.getElementById('edit-student-nama').value = s.nama;
+                document.getElementById('edit-student-nim').value = s.nim;
+            } else {
+                document.getElementById('student-modal-title').textContent = 'Tambah Mahasiswa';
+                document.getElementById('edit-student-old-nim').value = '';
+                document.getElementById('edit-student-nama').value = '';
+                document.getElementById('edit-student-nim').value = '';
+            }
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeStudentModal() { document.getElementById('student-modal').classList.add('hidden'); document.getElementById('student-modal').classList.remove('flex'); }
+        function handleSaveStudent(e) {
+            e.preventDefault();
+            const oldNim = document.getElementById('edit-student-old-nim').value.trim();
+            const nama = document.getElementById('edit-student-nama').value.trim().toUpperCase();
+            const nim = document.getElementById('edit-student-nim').value.trim();
+            if (oldNim) {
+                if (oldNim !== nim && state.students.some(s => s.nim === nim)) return showToast('NIM sudah digunakan!', 'error');
+                const s = state.students.find(x => x.nim === oldNim);
+                s.nama = nama; s.nim = nim;
+                if (oldNim !== nim && state.payments[oldNim]) { state.payments[nim] = state.payments[oldNim]; delete state.payments[oldNim]; }
+                showToast('Data mahasiswa diperbarui!');
+            } else {
+                if (state.students.some(s => s.nim === nim)) return showToast('NIM sudah terdaftar!', 'error');
+                state.students.push({ nim, nama, photo: '' });
+                showToast('Mahasiswa baru ditambahkan!');
+            }
+            saveState(); populateDatalist(); closeStudentModal(); renderNav(); renderMain();
+        }
+        function deleteStudent(nim) {
+            const s = state.students.find(x => x.nim === nim);
+            customConfirm('Hapus Mahasiswa?', `Hapus data ${s?.nama || nim}?`, () => {
+                state.students = state.students.filter(x => x.nim !== nim);
+                delete state.payments[nim];
+                saveState(); populateDatalist(); renderNav(); renderMain();
+                showToast('Mahasiswa dihapus.', 'info');
+            });
+        }
+        function openPhotoModal(nim) {
+            const s = state.students.find(x => x.nim === nim);
+            if (!s) return;
+            state.editingPhotoNim = nim; state.tempPhotoBase64 = s.photo || '';
+            document.getElementById('photo-modal-name').textContent = `${s.nama} (${s.nim})`;
+            const img = document.getElementById('photo-preview-img'), init = document.getElementById('photo-preview-initials');
+            if (s.photo) { img.src = s.photo; img.classList.remove('hidden'); init.classList.add('hidden'); }
+            else { img.classList.add('hidden'); init.textContent = getInitials(s.nama); init.classList.remove('hidden'); }
+            document.getElementById('photo-file-input').value = '';
+            const m = document.getElementById('photo-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closePhotoModal() { document.getElementById('photo-modal').classList.add('hidden'); document.getElementById('photo-modal').classList.remove('flex'); }
+        async function previewStudentPhoto(e) {
+            const file = e.target.files?.[0]; if (!file) return;
+            try {
+                state.tempPhotoBase64 = await compressImage(file, 300, 0.75);
+                const img = document.getElementById('photo-preview-img'); img.src = state.tempPhotoBase64; img.classList.remove('hidden');
+                document.getElementById('photo-preview-initials').classList.add('hidden');
+            } catch { showToast('Gagal memproses foto.', 'error'); }
+        }
+        function removeStudentPhoto() {
+            state.tempPhotoBase64 = '';
+            document.getElementById('photo-preview-img').classList.add('hidden');
+            document.getElementById('photo-preview-initials').classList.remove('hidden');
+        }
+        function saveStudentPhoto() {
+            const s = state.students.find(x => x.nim === state.editingPhotoNim);
+            if (s) { s.photo = state.tempPhotoBase64; saveState(); updateSidebarProfile(); renderMain(); showToast('Foto profil disimpan!'); }
+            closePhotoModal();
+        }
+
+        // ======================== BAYAR KAS (CASH / QRIS) ========================
+        function setPayMethod(method) { state.selectedPayMethod = method; renderMain(); }
+        function renderBayarKasHTML() {
+            const isQRIS = state.selectedPayMethod === 'QRIS';
+            const myProofs = state.proofs.filter(p => p.nim === state.currentUser.nim).sort((a, b) => (b.id > a.id ? 1 : -1));
+            return `
+                <div class="bg-gold-100/60 border border-gold-500/40 rounded-2xl p-4 flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-obsidian-950 text-gold-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="text-xs text-obsidian-950"><p class="font-bold">Wajib Diverifikasi Bendahara</p><p class="text-zinc-700 mt-0.5">Pembayaran <strong>QRIS</strong> maupun <strong>Cash (Tunai)</strong> akan berstatus <em>Menunggu Verifikasi</em> hingga disetujui Bendahara.</p></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="setPayMethod('QRIS')" class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 ${isQRIS ? 'border-gold-500 bg-obsidian-950 text-white shadow-lg' : 'border-zinc-200 bg-white text-obsidian-950'}">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg ${isQRIS ? 'bg-gold-500 text-obsidian-950' : 'bg-zinc-100 text-zinc-600'}"><i class="fa-solid fa-qrcode"></i></div>
+                        <div><p class="font-bold text-sm">QRIS</p><p class="text-[11px] ${isQRIS ? 'text-gold-300' : 'text-zinc-500'}">Wajib upload bukti</p></div>
+                    </button>
+                    <button type="button" onclick="setPayMethod('Cash (Tunai)')" class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 ${!isQRIS ? 'border-gold-500 bg-obsidian-950 text-white shadow-lg' : 'border-zinc-200 bg-white text-obsidian-950'}">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg ${!isQRIS ? 'bg-gold-500 text-obsidian-950' : 'bg-zinc-100 text-zinc-600'}"><i class="fa-solid fa-money-bill-wave"></i></div>
+                        <div><p class="font-bold text-sm">Cash (Tunai)</p><p class="text-[11px] ${!isQRIS ? 'text-gold-300' : 'text-zinc-500'}">Catatan + foto opsional</p></div>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm text-center flex flex-col justify-center">
+                        ${isQRIS ? `<h3 class="font-legal font-bold text-obsidian-950 text-lg mb-1">QRIS Kas HTN B</h3><p class="text-xs text-zinc-500 mb-4">Iuran <strong class="text-gold-700">${formatRp(state.weeklyFee)} / minggu</strong></p>
+                        ${state.qrisImage ? `<img src="${state.qrisImage}" class="max-w-xs w-full mx-auto rounded-2xl border-2 border-gold-500/40 shadow cursor-pointer" onclick="openImageModal('${state.qrisImage}', 'QRIS Bendahara HTN B')">` : `<div class="max-w-xs mx-auto py-12 px-4 rounded-2xl bg-zinc-50 border-2 border-dashed border-zinc-300 text-zinc-600"><i class="fa-solid fa-qrcode text-5xl mb-2 text-gold-600/70"></i><p class="text-xs font-bold">QRIS belum diunggah</p></div>`}`
+                        : `<div class="py-8 px-4"><div class="w-16 h-16 mx-auto rounded-2xl bg-obsidian-950 text-gold-400 flex items-center justify-center text-3xl mb-3 shadow-lg"><i class="fa-solid fa-hand-holding-dollar"></i></div><h3 class="font-legal font-bold text-obsidian-950 text-lg">Pembayaran Cash (Tunai)</h3><p class="text-xs text-zinc-500 mt-2 max-w-xs mx-auto">Serahkan uang tunai langsung kepada Bendahara, lalu isi form di samping untuk diverifikasi.</p></div>`}
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+                        <h3 class="font-bold text-obsidian-950 text-sm mb-4">Konfirmasi — ${state.selectedPayMethod}</h3>
+                        <form onsubmit="handleUploadProof(event)" class="space-y-3.5">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="block text-xs font-bold text-zinc-600 mb-1">Minggu Ke-</label><select id="proof-week" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm font-semibold">${WEEKS_LIST.map(w => `<option value="${w}" ${w===state.activeWeek?'selected':''}>Minggu Ke-${w}</option>`).join('')}</select></div>
+                                <div><label class="block text-xs font-bold text-zinc-600 mb-1">Nominal (Rp)</label><input type="number" id="proof-amount" value="${state.weeklyFee}" min="1000" required class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm font-bold"></div>
+                            </div>
+                            <div><label class="block text-xs font-bold text-zinc-600 mb-1">${isQRIS ? 'Foto Bukti Transfer *' : 'Foto Bukti (Opsional)'}</label><input type="file" id="proof-file" accept="image/*" ${isQRIS ? 'required' : ''} class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-obsidian-950 file:text-gold-400 file:font-bold border border-zinc-300 rounded-xl p-1.5"></div>
+                            <div><label class="block text-xs font-bold text-zinc-600 mb-1">${isQRIS ? 'Catatan (Opsional)' : 'Catatan Penyerahan Cash *'}</label><textarea id="proof-note" rows="2" ${!isQRIS ? 'required' : ''} placeholder="Catatan pembayaran..." class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm"></textarea></div>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 font-bold text-sm shadow"><i class="fa-solid fa-paper-plane mr-1"></i> Kirim Konfirmasi</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+                    <h3 class="font-bold text-obsidian-950 text-sm mb-3">Riwayat Pengajuan Saya (${myProofs.length})</h3>
+                    ${myProofs.length === 0 ? `<p class="text-xs text-zinc-400 py-6 text-center">Belum ada pengajuan pembayaran.</p>` : `<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-zinc-200 text-[11px] uppercase text-zinc-400"><th class="py-2 pr-3">Tgl</th><th class="py-2 px-3">Minggu</th><th class="py-2 px-3">Metode</th><th class="py-2 px-3 text-right">Nominal</th><th class="py-2 px-3">Status</th><th class="py-2 pl-3">Keterangan</th></tr></thead><tbody class="divide-y divide-zinc-100 text-xs">${myProofs.map(p => `<tr><td class="py-2.5 pr-3 text-zinc-500">${p.date}</td><td class="py-2.5 px-3 font-bold">M${p.week}</td><td class="py-2.5 px-3">${p.method}</td><td class="py-2.5 px-3 text-right font-bold">${formatRp(p.amount)}</td><td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status==='approved'?'bg-gold-100 text-gold-700':p.status==='rejected'?'bg-rose-100 text-rose-700':'bg-zinc-200 text-zinc-800'}">${p.status==='approved'?'Lunas':p.status==='rejected'?'Ditolak':'Menunggu'}</span></td><td class="py-2.5 pl-3 text-zinc-600">${p.note||'-'}${p.status==='rejected'&&p.rejectReason?`<div class="text-rose-700 font-semibold">Alasan: ${p.rejectReason}</div>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+                </div>
+            `;
+        }
+        async function handleUploadProof(e) {
+            e.preventDefault();
+            const method = state.selectedPayMethod;
+            const file = document.getElementById('proof-file').files?.[0];
+            if (method === 'QRIS' && !file) return showToast('Metode QRIS wajib mengunggah bukti transfer!', 'warning');
+            let img = '';
+            if (file) { try { img = await compressImage(file, 500, 0.72); } catch { return showToast('Gagal memproses gambar.', 'error'); } }
+            state.proofs.unshift({
+                id: 'prf_' + Date.now(), nim: state.currentUser.nim, nama: state.currentUser.nama,
+                method, week: Number(document.getElementById('proof-week').value),
+                amount: Number(document.getElementById('proof-amount').value),
+                date: new Date().toISOString().slice(0, 10),
+                note: document.getElementById('proof-note').value.trim(), image: img, status: 'pending', rejectReason: ''
+            });
+            saveState(); showToast(`Konfirmasi ${method} terkirim! Menunggu verifikasi.`); renderNav(); renderMain();
+        }
+
+        // ======================== VERIFIKASI (BENDAHARA) ========================
+        function renderVerifikasiHTML() {
+            const filters = [{ id: 'all', label: 'Semua' }, { id: 'pending', label: 'Pending' }, { id: 'QRIS', label: 'QRIS' }, { id: 'Cash (Tunai)', label: 'Cash' }, { id: 'approved', label: 'Disetujui' }, { id: 'rejected', label: 'Ditolak' }];
+            const filtered = state.proofs.filter(p => state.verifyFilter === 'all' ? true : (state.verifyFilter === 'QRIS' || state.verifyFilter === 'Cash (Tunai)') ? p.method === state.verifyFilter : p.status === state.verifyFilter);
+            return `
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap gap-1.5">${filters.map(f => `<button onclick="state.verifyFilter='${f.id}'; renderMain()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.verifyFilter===f.id?'bg-obsidian-950 text-gold-400':'bg-zinc-100 text-zinc-600'}">${f.label}</button>`).join('')}</div>
+                    ${filtered.length === 0 ? `<div class="py-12 text-center text-zinc-400 text-sm">Belum ada pengajuan pembayaran.</div>` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${filtered.map(p => `
+                            <div class="bg-zinc-50 rounded-2xl p-4 border ${p.status==='pending'?'border-gold-400':'border-zinc-200'} space-y-3">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div><p class="text-sm font-bold text-obsidian-950">${p.nama}</p><p class="text-[11px] font-mono text-zinc-500">${p.nim} • M${p.week} • ${p.method} • ${formatRp(p.amount)}</p></div>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status==='approved'?'bg-gold-100 text-gold-700':p.status==='rejected'?'bg-rose-100 text-rose-700':'bg-zinc-200 text-zinc-800'}">${p.status==='approved'?'Disetujui':p.status==='rejected'?'Ditolak':'Pending'}</span>
+                                </div>
+                                ${p.image ? `<img src="${p.image}" onclick="openImageModal('${p.image}', 'Bukti ${p.nama}')" class="w-full h-40 object-cover rounded-xl border border-zinc-200 cursor-pointer">` : ''}
+                                ${p.note ? `<p class="text-xs bg-white p-2.5 rounded-xl border border-zinc-200">${p.note}</p>` : ''}
+                                ${p.status==='rejected'&&p.rejectReason ? `<p class="text-xs text-rose-700 bg-rose-50 p-2 rounded-xl border border-rose-200">Alasan: ${p.rejectReason}</p>` : ''}
+                                ${p.status==='pending' ? `<div class="flex gap-2"><button onclick="openRejectModal('${p.id}')" class="flex-1 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 text-xs font-bold">Tolak</button><button onclick="approveProof('${p.id}')" class="flex-1 py-2 rounded-xl bg-obsidian-950 text-gold-400 text-xs font-bold">Setujui</button></div>` : ''}
+                            </div>`).join('')}</div>`}
+                </div>
+            `;
+        }
+        function approveProof(id) {
+            const p = state.proofs.find(x => x.id === id); if (!p) return;
+            p.status = 'approved';
+            if (!state.payments[p.nim]) state.payments[p.nim] = {};
+            state.payments[p.nim][`week${p.week}`] = true;
+            state.transactions.unshift({ id: 'tx_' + Date.now(), date: new Date().toISOString().slice(0, 10), type: 'pemasukan', category: 'Pembayaran Kas', amount: p.amount, description: `Pembayaran ${p.method} M${p.week} — ${p.nama}`, studentNim: p.nim, studentName: p.nama, method: p.method, week: p.week });
+            saveState(); renderNav(); renderMain(); showToast(`Disetujui! ${p.nama} otomatis Lunas.`);
+        }
+        function openRejectModal(id) {
+            const p = state.proofs.find(x => x.id === id); if (!p) return;
+            document.getElementById('reject-proof-id').value = p.id;
+            document.getElementById('reject-modal-info').textContent = `${p.nama} • ${p.method} • M${p.week} (${formatRp(p.amount)})`;
+            document.getElementById('reject-reason-input').value = '';
+            const m = document.getElementById('reject-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeRejectModal() { document.getElementById('reject-modal').classList.add('hidden'); document.getElementById('reject-modal').classList.remove('flex'); }
+        function confirmRejectProof() {
+            const p = state.proofs.find(x => x.id === document.getElementById('reject-proof-id').value);
+            if (p) { p.status = 'rejected'; p.rejectReason = document.getElementById('reject-reason-input').value.trim() || 'Ditolak bendahara.'; saveState(); renderNav(); renderMain(); showToast('Pengajuan ditolak.', 'info'); }
+            closeRejectModal();
+        }
+
+        // ======================== PENGAJUAN DANA ========================
+        function renderAjukanDanaHTML() {
+            const myReqs = state.fundRequests.filter(f => f.nim === state.currentUser?.nim).sort((a, b) => (b.id > a.id ? 1 : -1));
+            const today = new Date().toISOString().slice(0, 10);
+            return `
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+                    <h3 class="font-legal font-bold text-obsidian-950 text-lg mb-4"><i class="fa-solid fa-hand-holding-dollar text-gold-600 mr-1.5"></i> Formulir Pengajuan Dana</h3>
+                    <form onsubmit="handleSubmitFundRequest(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div><label class="block text-xs font-bold text-zinc-600 mb-1">Kategori *</label><select id="fund-category" required class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm font-medium">${FUND_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}</select></div>
+                            <div><label class="block text-xs font-bold text-zinc-600 mb-1">Judul Keperluan *</label><input type="text" id="fund-title" required placeholder="Contoh: Donasi teman sakit / Beli spidol" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm"></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div><label class="block text-xs font-bold text-zinc-600 mb-1">Nominal (Rp) *</label><input type="number" id="fund-amount" min="1000" required placeholder="50000" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm font-bold"></div>
+                            <div><label class="block text-xs font-bold text-zinc-600 mb-1">Tanggal Dibutuhkan *</label><input type="date" id="fund-date" value="${today}" required class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm"></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div><label class="block text-xs font-bold text-zinc-600 mb-1">Metode Pencairan *</label><select id="fund-payout-method" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm"><option value="Tunai / Cash">Tunai / Cash</option><option value="Transfer / E-Wallet">Transfer / E-Wallet</option></select></div>
+                            <div><label class="block text-xs font-bold text-zinc-600 mb-1">Catatan Rekening / E-Wallet</label><input type="text" id="fund-payout-note" placeholder="Opsional" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm"></div>
+                        </div>
+                        <div><label class="block text-xs font-bold text-zinc-600 mb-1">Rincian Keperluan *</label><textarea id="fund-desc" rows="3" required placeholder="Jelaskan rincian dana..." class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm"></textarea></div>
+                        <div><label class="block text-xs font-bold text-zinc-600 mb-1">Lampiran Foto (Opsional)</label><input type="file" id="fund-file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-obsidian-950 file:text-gold-400 file:font-bold border border-zinc-300 rounded-xl p-1.5"></div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 font-bold text-sm shadow"><i class="fa-solid fa-paper-plane mr-1"></i> Kirim Pengajuan Dana</button>
+                    </form>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+                    <h3 class="font-bold text-obsidian-950 text-sm mb-3">Riwayat Pengajuan Dana Saya (${myReqs.length})</h3>
+                    ${myReqs.length === 0 ? `<p class="text-xs text-zinc-400 py-6 text-center">Belum ada pengajuan dana.</p>` : `<div class="space-y-2.5">${myReqs.map(f => `<div class="p-3.5 rounded-xl border border-zinc-200 bg-zinc-50 flex justify-between items-start gap-2 text-xs"><div><p class="font-bold text-obsidian-950">${f.title} <span class="px-2 py-0.5 ml-1 rounded bg-obsidian-950 text-gold-400 text-[10px]">${f.category}</span></p><p class="text-zinc-600 mt-1">${f.description}</p>${f.status==='rejected'&&f.rejectReason?`<p class="text-rose-700 font-semibold mt-1">Alasan: ${f.rejectReason}</p>`:''}</div><div class="text-right shrink-0"><p class="font-bold text-obsidian-950">${formatRp(f.amount)}</p><span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${f.status==='approved'?'bg-emerald-100 text-emerald-800':f.status==='rejected'?'bg-rose-100 text-rose-700':'bg-gold-100 text-gold-700'}">${f.status==='approved'?'Dicairkan':f.status==='rejected'?'Ditolak':'Menunggu'}</span></div></div>`).join('')}</div>`}
+                </div>
+            `;
+        }
+        async function handleSubmitFundRequest(e) {
+            e.preventDefault();
+            const file = document.getElementById('fund-file').files?.[0];
+            let img = '';
+            if (file) { try { img = await compressImage(file, 500, 0.72); } catch { return showToast('Gagal memproses foto.', 'error'); } }
+            state.fundRequests.unshift({
+                id: 'fnd_' + Date.now(), nim: state.currentUser.nim, nama: state.currentUser.nama,
+                category: document.getElementById('fund-category').value,
+                title: document.getElementById('fund-title').value.trim(),
+                amount: Number(document.getElementById('fund-amount').value),
+                neededDate: document.getElementById('fund-date').value,
+                payoutMethod: document.getElementById('fund-payout-method').value,
+                payoutNote: document.getElementById('fund-payout-note').value.trim(),
+                description: document.getElementById('fund-desc').value.trim(),
+                image: img, createdAt: new Date().toISOString().slice(0, 10), status: 'pending', rejectReason: ''
+            });
+            saveState(); showToast('Pengajuan dana terkirim!'); renderNav(); renderMain();
+        }
+
+        function renderPersetujuanDanaHTML() {
+            const filters = [{ id: 'all', label: 'Semua' }, { id: 'pending', label: 'Menunggu' }, { id: 'approved', label: 'Disetujui' }, { id: 'rejected', label: 'Ditolak' }];
+            const q = state.fundSearch.toLowerCase();
+            const filtered = state.fundRequests.filter(f => (state.fundFilter === 'all' || f.status === state.fundFilter) && ((f.nama||'').toLowerCase().includes(q) || (f.title||'').toLowerCase().includes(q) || (f.category||'').toLowerCase().includes(q)));
+            return `
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex flex-wrap gap-1.5">${filters.map(f => `<button onclick="state.fundFilter='${f.id}'; renderMain()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.fundFilter===f.id?'bg-obsidian-950 text-gold-400':'bg-zinc-100 text-zinc-600'}">${f.label}</button>`).join('')}</div>
+                        <input type="text" value="${state.fundSearch}" oninput="state.fundSearch=this.value; renderMain()" placeholder="Cari pengajuan..." class="px-3 py-1.5 rounded-xl border border-zinc-300 text-xs w-full md:w-56">
+                    </div>
+                    ${filtered.length === 0 ? `<div class="py-12 text-center text-zinc-400 text-sm">Belum ada pengajuan dana.</div>` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${filtered.map(f => `
+                            <div class="bg-zinc-50 rounded-2xl p-4 border ${f.status==='pending'?'border-gold-400':'border-zinc-200'} space-y-2.5">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div><p class="text-sm font-bold text-obsidian-950">${f.title}</p><p class="text-[11px] text-zinc-600">${f.nama} • <span class="px-1.5 py-0.5 rounded bg-obsidian-950 text-gold-400 text-[10px] font-bold">${f.category}</span></p></div>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${f.status==='approved'?'bg-emerald-100 text-emerald-800':f.status==='rejected'?'bg-rose-100 text-rose-700':'bg-gold-100 text-gold-700'}">${f.status==='approved'?'Dicairkan':f.status==='rejected'?'Ditolak':'Menunggu'}</span>
+                                </div>
+                                <p class="text-sm font-extrabold text-rose-700">${formatRp(f.amount)}</p>
+                                <p class="text-xs bg-white p-2.5 rounded-xl border border-zinc-200">${f.description}</p>
+                                ${f.image ? `<img src="${f.image}" onclick="openImageModal('${f.image}', 'Lampiran ${f.title}')" class="w-full h-36 object-cover rounded-xl border border-zinc-200 cursor-pointer">` : ''}
+                                ${f.status==='rejected'&&f.rejectReason ? `<p class="text-xs text-rose-700 bg-rose-50 p-2 rounded-xl border border-rose-200">Alasan: ${f.rejectReason}</p>` : ''}
+                                ${f.status==='pending' ? `<div class="flex gap-2"><button onclick="openRejectFundModal('${f.id}')" class="flex-1 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 text-xs font-bold">Tolak</button><button onclick="approveFundRequest('${f.id}')" class="flex-1 py-2 rounded-xl bg-obsidian-950 text-gold-400 text-xs font-bold">Setujui & Cairkan</button></div>` : ''}
+                            </div>`).join('')}</div>`}
+                </div>
+            `;
+        }
+        function approveFundRequest(id) {
+            const f = state.fundRequests.find(x => x.id === id); if (!f) return;
+            customConfirm('Setujui & Cairkan Dana?', `Pengajuan "${f.title}" sebesar ${formatRp(f.amount)} akan otomatis dicatat sebagai Pengeluaran.`, () => {
+                f.status = 'approved';
+                state.transactions.unshift({ id: 'tx_' + Date.now(), date: new Date().toISOString().slice(0, 10), type: 'pengeluaran', category: f.category, amount: f.amount, description: `Pencairan Dana: ${f.title} — ${f.nama} (${f.payoutMethod})`, studentNim: f.nim, studentName: f.nama, method: f.payoutMethod });
+                saveState(); renderNav(); renderMain(); showToast(`Dana "${f.title}" disetujui & dicairkan!`);
+            });
+        }
+        function openRejectFundModal(id) {
+            const f = state.fundRequests.find(x => x.id === id); if (!f) return;
+            document.getElementById('reject-fund-id').value = f.id;
+            document.getElementById('reject-fund-modal-info').textContent = `${f.title} • ${f.nama} (${formatRp(f.amount)})`;
+            document.getElementById('reject-fund-reason-input').value = '';
+            const m = document.getElementById('reject-fund-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeRejectFundModal() { document.getElementById('reject-fund-modal').classList.add('hidden'); document.getElementById('reject-fund-modal').classList.remove('flex'); }
+        function confirmRejectFund() {
+            const f = state.fundRequests.find(x => x.id === document.getElementById('reject-fund-id').value);
+            if (f) { f.status = 'rejected'; f.rejectReason = document.getElementById('reject-fund-reason-input').value.trim() || 'Ditolak bendahara.'; saveState(); renderNav(); renderMain(); showToast('Pengajuan dana ditolak.', 'info'); }
+            closeRejectFundModal();
+        }
+
+        // ======================== KRITIK, SARAN & KOMPLAIN ========================
+        function renderKritikMahasiswaHTML() {
+            const myCmp = state.complaints.filter(c => c.nim === state.currentUser?.nim).sort((a, b) => (b.id > a.id ? 1 : -1));
+            return `
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+                    <h3 class="font-legal font-bold text-obsidian-950 text-lg mb-4"><i class="fa-solid fa-comments text-gold-600 mr-1.5"></i> Kirim Kritik / Komplain ke Bendahara</h3>
+                    <form onsubmit="handleSubmitComplaint(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div><label class="block text-xs font-bold text-zinc-600 mb-1">Kategori</label><select id="complaint-category" class="w-full p-2.5 rounded-xl border border-zinc-300 text-sm"><option value="Komplain Pembayaran / Status">Komplain Pembayaran / Status</option><option value="Transparansi Keuangan">Transparansi Keuangan</option><option value="Kritik Kinerja Bendahara">Kritik Kinerja Bendahara</option><option value="Saran & Masukan">Saran & Masukan</option><option value="Lainnya">Lainnya</option></select></div>
+                            <div class="flex items-end"><label class="flex items-center gap-2.5 p-2.5 w-full rounded-xl border border-zinc-200 bg-zinc-50 cursor-pointer"><input type="checkbox" id="complaint-anon" class="w-4 h-4 accent-obsidian-950"><span class="text-xs font-semibold">Kirim sebagai Anonim</span></label></div>
+                        </div>
+                        <div><label class="block text-xs font-bold text-zinc-600 mb-1">Isi Pesan *</label><textarea id="complaint-message" rows="3" required placeholder="Tuliskan kritik, saran, atau komplain..." class="w-full p-3 rounded-xl border border-zinc-300 text-sm"></textarea></div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 font-bold text-sm shadow"><i class="fa-solid fa-paper-plane mr-1"></i> Kirim Pesan</button>
+                    </form>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm">
+                    <h3 class="font-bold text-obsidian-950 text-sm mb-3">Riwayat Kritik & Balasan (${myCmp.length})</h3>
+                    ${myCmp.length === 0 ? `<p class="text-xs text-zinc-400 py-6 text-center">Belum ada pesan yang dikirim.</p>` : `<div class="space-y-3">${myCmp.map(c => `<div class="p-4 rounded-2xl border ${c.status==='replied'?'border-gold-500/50 bg-gold-100/20':'border-zinc-200 bg-zinc-50'} space-y-2"><div class="flex justify-between items-center text-xs"><span class="px-2 py-0.5 rounded bg-obsidian-950 text-gold-400 font-bold text-[10px]">${c.category}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.status==='replied'?'bg-emerald-100 text-emerald-800':'bg-zinc-200 text-zinc-700'}">${c.status==='replied'?'Sudah Dijawab':'Menunggu'}</span></div><p class="text-xs bg-white p-3 rounded-xl border border-zinc-200">${c.message}</p>${c.status==='replied'?`<div class="p-3 rounded-xl bg-obsidian-950 text-zinc-100 border border-gold-500/40 text-xs"><p class="font-bold text-gold-400 text-[11px] mb-1"><i class="fa-solid fa-reply mr-1"></i> Balasan Bendahara (${c.repliedAt})</p><p>${c.reply}</p></div>`:''}</div>`).join('')}</div>`}
+                </div>
+            `;
+        }
+        function handleSubmitComplaint(e) {
+            e.preventDefault();
+            const message = document.getElementById('complaint-message').value.trim(); if (!message) return;
+            state.complaints.unshift({ id: 'cmp_' + Date.now(), nim: state.currentUser.nim, nama: state.currentUser.nama, isAnonymous: document.getElementById('complaint-anon').checked, category: document.getElementById('complaint-category').value, message, createdAt: new Date().toISOString().slice(0, 10), status: 'open', reply: '', repliedAt: '' });
+            saveState(); showToast('Pesan berhasil dikirim ke Bendahara!'); renderNav(); renderMain();
+        }
+        function renderKritikBendaharaHTML() {
+            const filters = [{ id: 'all', label: 'Semua' }, { id: 'open', label: 'Belum Dijawab' }, { id: 'replied', label: 'Sudah Dijawab' }];
+            const filtered = state.complaints.filter(c => state.complaintFilter === 'all' || c.status === state.complaintFilter);
+            return `
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap gap-1.5">${filters.map(f => `<button onclick="state.complaintFilter='${f.id}'; renderMain()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.complaintFilter===f.id?'bg-obsidian-950 text-gold-400':'bg-zinc-100 text-zinc-600'}">${f.label}</button>`).join('')}</div>
+                    ${filtered.length === 0 ? `<div class="py-12 text-center text-zinc-400 text-sm">Belum ada kritik atau komplain.</div>` : `<div class="space-y-3">${filtered.map(c => `<div class="p-4 rounded-2xl border ${c.status==='open'?'border-gold-400 bg-gold-100/20':'border-zinc-200 bg-zinc-50'} space-y-2"><div class="flex justify-between items-center text-xs"><p class="font-bold text-obsidian-950">${c.isAnonymous?'Mahasiswa (Anonim)':`${c.nama} (${c.nim})`} • <span class="px-2 py-0.5 rounded bg-obsidian-950 text-gold-400 text-[10px]">${c.category}</span></p><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.status==='replied'?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-700'}">${c.status==='replied'?'Sudah Dijawab':'Belum Dijawab'}</span></div><p class="text-xs bg-white p-3 rounded-xl border border-zinc-200">${c.message}</p>${c.status==='replied'?`<div class="p-3 rounded-xl bg-obsidian-950 text-zinc-100 text-xs"><p class="font-bold text-gold-400 text-[11px]">Balasan Anda (${c.repliedAt}):</p><p>${c.reply}</p></div>`:''}<div class="flex justify-end"><button onclick="openReplyComplaintModal('${c.id}')" class="px-4 py-2 rounded-xl bg-obsidian-950 text-gold-400 text-xs font-bold"><i class="fa-solid fa-reply mr-1"></i> ${c.status==='replied'?'Edit Balasan':'Balas Pesan'}</button></div></div>`).join('')}</div>`}
+                </div>
+            `;
+        }
+        function openReplyComplaintModal(id) {
+            const c = state.complaints.find(x => x.id === id); if (!c) return;
+            document.getElementById('reply-complaint-id').value = c.id;
+            document.getElementById('reply-complaint-meta').textContent = `${c.isAnonymous?'Mahasiswa (Anonim)':c.nama} • ${c.category}`;
+            document.getElementById('reply-complaint-message').textContent = c.message;
+            document.getElementById('reply-complaint-input').value = c.reply || '';
+            const m = document.getElementById('reply-complaint-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeReplyComplaintModal() { document.getElementById('reply-complaint-modal').classList.add('hidden'); document.getElementById('reply-complaint-modal').classList.remove('flex'); }
+        function submitComplaintReply() {
+            const reply = document.getElementById('reply-complaint-input').value.trim();
+            if (!reply) return showToast('Balasan tidak boleh kosong!', 'warning');
+            const c = state.complaints.find(x => x.id === document.getElementById('reply-complaint-id').value);
+            if (c) { c.reply = reply; c.status = 'replied'; c.repliedAt = new Date().toISOString().slice(0, 10); saveState(); renderNav(); renderMain(); showToast('Balasan terkirim!'); }
+            closeReplyComplaintModal();
+        }
+
+        // ======================== TRANSAKSI MODAL ========================
+        function handleTxTypeChange(selectedCat = null) {
+            const type = document.getElementById('tx-type').value;
+            const catSel = document.getElementById('tx-category');
+            const cats = type === 'pemasukan' ? CATEGORIES.pemasukan : CATEGORIES.pengeluaran;
+            catSel.innerHTML = cats.map(c => `<option value="${c}" ${c===selectedCat?'selected':''}>${c}</option>`).join('');
+            document.getElementById('tx-income-extra').classList.toggle('hidden', type !== 'pemasukan');
+        }
+        function openTxModal(id = null, defaultType = 'pemasukan') {
+            populateDatalist();
+            const m = document.getElementById('tx-modal');
+            if (id) {
+                const t = state.transactions.find(x => x.id === id); if (!t) return;
+                document.getElementById('tx-modal-title').textContent = 'Edit Transaksi';
+                document.getElementById('tx-id').value = t.id;
+                document.getElementById('tx-date').value = t.date;
+                document.getElementById('tx-type').value = t.type;
+                handleTxTypeChange(t.category);
+                document.getElementById('tx-student-nim').value = t.studentNim || '';
+                document.getElementById('tx-method').value = t.method || 'Cash (Tunai)';
+                document.getElementById('tx-week').value = t.week || state.activeWeek;
+                document.getElementById('tx-amount').value = t.amount;
+                document.getElementById('tx-desc').value = t.description;
+            } else {
+                document.getElementById('tx-modal-title').textContent = defaultType === 'pemasukan' ? 'Catat Pemasukan / Cash' : 'Catat Pengeluaran';
+                document.getElementById('tx-id').value = '';
+                document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
+                document.getElementById('tx-type').value = defaultType;
+                handleTxTypeChange();
+                document.getElementById('tx-student-nim').value = '';
+                document.getElementById('tx-method').value = 'Cash (Tunai)';
+                document.getElementById('tx-week').value = state.activeWeek;
+                document.getElementById('tx-amount').value = defaultType === 'pemasukan' ? state.weeklyFee : '';
+                document.getElementById('tx-desc').value = '';
+            }
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeTxModal() { document.getElementById('tx-modal').classList.add('hidden'); document.getElementById('tx-modal').classList.remove('flex'); }
+        function handleSaveTx(e) {
+            e.preventDefault();
+            const id = document.getElementById('tx-id').value;
+            const type = document.getElementById('tx-type').value;
+            const studentNim = type === 'pemasukan' ? document.getElementById('tx-student-nim').value : '';
+            const studentObj = studentNim ? state.students.find(s => s.nim === studentNim) : null;
+            const method = type === 'pemasukan' ? document.getElementById('tx-method').value : '';
+            const week = type === 'pemasukan' ? Number(document.getElementById('tx-week').value) : null;
+            let desc = document.getElementById('tx-desc').value.trim();
+            if (type === 'pemasukan' && studentObj && !desc.toLowerCase().includes(studentObj.nama.toLowerCase())) desc = `${desc} — ${studentObj.nama} (M${week}, ${method})`;
+            const data = { id: id || ('tx_' + Date.now()), date: document.getElementById('tx-date').value, type, category: document.getElementById('tx-category').value, amount: Number(document.getElementById('tx-amount').value), description: desc, studentNim: studentNim || '', studentName: studentObj ? studentObj.nama : '', method, week };
+            if (id) { const idx = state.transactions.findIndex(x => x.id === id); if (idx >= 0) state.transactions[idx] = data; showToast('Transaksi diperbarui!'); }
+            else { state.transactions.unshift(data); showToast('Transaksi ditambahkan!'); }
+            if (type === 'pemasukan' && studentNim && week) { if (!state.payments[studentNim]) state.payments[studentNim] = {}; state.payments[studentNim][`week${week}`] = true; }
+            saveState(); closeTxModal(); renderNav(); renderMain();
+        }
+        function deleteTx(id) {
+            customConfirm('Hapus Transaksi?', 'Transaksi ini akan dihapus permanen.', () => {
+                state.transactions = state.transactions.filter(x => x.id !== id);
+                saveState(); renderNav(); renderMain(); showToast('Transaksi dihapus.', 'info');
+            });
+        }
+
+        // ======================== QRIS ========================
+        function renderKelolaQRISHTML() {
+            return `
+                <div class="bg-white rounded-2xl p-6 border border-zinc-200 shadow-sm max-w-md mx-auto text-center space-y-4">
+                    <h3 class="font-legal font-bold text-obsidian-950 text-lg">Gambar QRIS Bendahara</h3>
+                    ${state.qrisImage ? `<img src="${state.qrisImage}" class="w-full max-w-xs mx-auto rounded-2xl border-2 border-gold-500/40 shadow-sm">` : `<div class="py-12 rounded-2xl bg-zinc-50 border-2 border-dashed border-zinc-300 text-zinc-500 text-xs font-bold"><i class="fa-solid fa-qrcode text-4xl block mb-2 text-gold-600/70"></i>Belum ada QRIS tersimpan</div>`}
+                    <label class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-obsidian-950 hover:bg-zinc-800 text-gold-400 font-bold text-xs cursor-pointer transition shadow"><i class="fa-solid fa-upload"></i> Unggah / Ganti Gambar QRIS<input type="file" accept="image/*" class="hidden" onchange="handleUploadQRIS(event)"></label>
+                    ${state.qrisImage ? `<button onclick="state.qrisImage=''; saveState(); renderMain(); showToast('QRIS dihapus.', 'info')" class="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-bold">Hapus QRIS</button>` : ''}
+                </div>
+            `;
+        }
+        async function handleUploadQRIS(e) {
+            const file = e.target.files?.[0]; if (!file) return;
+            try { state.qrisImage = await compressImage(file, 600, 0.8); saveState(); renderMain(); showToast('QRIS diperbarui!'); }
+            catch { showToast('Gagal memproses gambar.', 'error'); }
+        }
+
+        // ======================== EXPORT EXCEL (5 SHEET) ========================
+        function exportToExcel() {
+            try {
+                const wb = XLSX.utils.book_new();
+                const txRows = state.transactions.map(t => ({ Tanggal: t.date, Tipe: t.type, Kategori: t.category, Metode: t.method || '-', Keterangan: t.description, Nominal: t.amount }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(txRows.length ? txRows : [{ Tanggal: '-', Tipe: '-', Kategori: '-', Nominal: 0 }]), 'Laporan Transaksi');
+                const mhsRows = state.students.map((s, i) => {
+                    const stats = getStudentPaymentStats(s.nim);
+                    const row = { No: i + 1, NIM: s.nim, Nama: s.nama, Status: stats.statusLabel, Tunggakan: stats.arrears };
+                    for (let w = 1; w <= TOTAL_WEEKS; w++) row[`M${w}`] = state.payments[s.nim]?.[`week${w}`] ? 'Lunas' : 'Belum';
+                    return row;
+                });
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mhsRows), 'Status Iuran');
+                const prfRows = state.proofs.map(p => ({ Tanggal: p.date, NIM: p.nim, Nama: p.nama, Metode: p.method, Minggu: p.week, Nominal: p.amount, Status: p.status, Catatan: p.note || '-', Alasan: p.rejectReason || '-' }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(prfRows.length ? prfRows : [{ Tanggal: '-', Status: 'Kosong' }]), 'Verifikasi');
+                const fundRows = state.fundRequests.map(f => ({ Tanggal: f.neededDate, Pengaju: f.nama, Kategori: f.category, Judul: f.title, Nominal: f.amount, Status: f.status, Alasan: f.rejectReason || '-' }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fundRows.length ? fundRows : [{ Tanggal: '-', Status: 'Kosong' }]), 'Pengajuan Dana');
+                const cmpRows = state.complaints.map(c => ({ Tanggal: c.createdAt, Pengirim: c.isAnonymous ? 'Anonim' : c.nama, Kategori: c.category, Pesan: c.message, Status: c.status, Balasan: c.reply || '-' }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(cmpRows.length ? cmpRows : [{ Tanggal: '-', Status: 'Kosong' }]), 'Kritik & Saran');
+                XLSX.writeFile(wb, `Laporan_Kas_HTNB_${new Date().toISOString().slice(0,10)}.xlsx`);
+                showToast('Laporan Excel (.xlsx) berhasil diunduh!');
+            } catch { showToast('Gagal mengekspor Excel.', 'error'); }
+        }
+
+        // ======================== RESET KE NOL ========================
+        function handleResetData() {
+            customConfirm('Reset Semua ke Nol (Rp 0)?', 'Seluruh transaksi, pengajuan, dan kritik akan dikosongkan, saldo menjadi Rp 0, dan semua 36 mahasiswa kembali berstatus Belum Bayar.', () => {
+                localStorage.removeItem(STORAGE_KEY);
+                state.students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+                state.transactions = [];
+                state.payments = JSON.parse(JSON.stringify(DEFAULT_PAYMENTS));
+                state.proofs = [];
+                state.fundRequests = [];
+                state.complaints = [];
+                state.qrisImage = '';
+                state.activeWeek = 1;
+                state.showJarangToStudents = false;
+                saveState(); populateDatalist(); renderNav(); renderMain();
+                showToast('Semua data berhasil di-nol-kan ke awal (Rp 0).', 'info');
+            });
+        }
+
+        loadState();
+    </script>
+</body>
+</html>
